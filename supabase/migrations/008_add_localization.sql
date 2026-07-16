@@ -1,0 +1,3 @@
+ALTER TABLE parishes
+ADD COLUMN IF NOT EXISTS language TEXT DEFAULT 'sk',
+ADD COLUMN IF NOT EXISTS timezone TEXT DEFAULT 'Europe/Bratislava';

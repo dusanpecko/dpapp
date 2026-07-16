@@ -1,0 +1,37 @@
+{
+  "name": "@parochia/mobile",
+  "version": "1.0.0",
+  "main": "index.ts",
+  "scripts": {
+    "start": "expo start",
+    "android": "expo start --android",
+    "ios": "expo start --ios",
+    "web": "expo start --web",
+    "build": "tsc",
+    "lint": "echo 'no lint configured yet'"
+  },
+  "dependencies": {
+    "@parochia/config": "workspace:*",
+    "@parochia/db": "workspace:*",
+    "@parochia/types": "workspace:*",
+    "expo": "~54.0.32",
+    "expo-asset": "^12.0.12",
+    "expo-constants": "^18.0.13",
+    "expo-file-system": "^19.0.21",
+    "expo-font": "^14.0.11",
+    "expo-status-bar": "~3.0.9",
+    "nativewind": "^4.2.1",
+    "react": "19.1.0",
+    "react-native": "0.81.5",
+    "react-native-css-interop": "^0.2.1",
+    "react-native-reanimated": "^4.2.1",
+    "react-native-worklets": "^0.7.2",
+    "tailwindcss": "^3.4.0"
+  },
+  "devDependencies": {
+    "@babel/core": "^7.20.0",
+    "@types/react": "~19.1.17",
+    "typescript": "~5.9.3"
+  },
+  "private": true
+}
