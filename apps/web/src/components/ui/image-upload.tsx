@@ -31,7 +31,7 @@ interface ImageUploadProps {
     aspectRatio?: number // Default 1 (1:1). Use 16/9 for Hero.
     className?: string
     canUseAI?: boolean
-    parishId?: string
+    siteId?: string
 }
 
 export function ImageUpload({
@@ -43,7 +43,7 @@ export function ImageUpload({
     aspectRatio = 1,
     className,
     canUseAI = false,
-    parishId
+    siteId
 }: ImageUploadProps) {
     const router = useRouter()
     const [isLoading, setIsLoading] = useState(false)
@@ -75,11 +75,11 @@ export function ImageUpload({
     const [isGalleryLoading, setIsGalleryLoading] = useState(false)
 
     const handleOpenGallery = async () => {
-        if (!parishId) return
+        if (!siteId) return
         setIsGalleryOpen(true)
         setIsGalleryLoading(true)
         try {
-            const media = await getMedia(parishId)
+            const media = await getMedia(siteId)
             setGalleryImages(media || [])
         } catch (e) {
             console.error('Failed to fetch gallery', e)
@@ -248,7 +248,7 @@ export function ImageUpload({
                     </Button>
 
                     {/* Gallery Button */}
-                    {parishId && (
+                    {siteId && (
                         <Button
                             type="button"
                             variant="outline"

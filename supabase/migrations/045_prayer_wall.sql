@@ -2,7 +2,7 @@
 CREATE TABLE IF NOT EXISTS intentions (
     id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
     created_at TIMESTAMPTZ DEFAULT now(),
-    parish_id UUID REFERENCES parishes(id) ON DELETE CASCADE,
+    site_id UUID REFERENCES sites(id) ON DELETE CASCADE,
     user_id UUID REFERENCES auth.users(id) ON DELETE SET NULL,
     name TEXT,
     intention TEXT NOT NULL,
@@ -41,36 +41,36 @@ ON intentions FOR UPDATE
 USING (auth.uid() = user_id);
 
 -- Admin policies (using auth.uid() and checking profiles/users role)
--- Assuming we have a way to check if user belongs to the same parish and has admin/editor role
-CREATE POLICY "Admins can view all intentions of their parish"
+-- Assuming we have a way to check if user belongs to the same site and has admin/editor role
+CREATE POLICY "Admins can view all intentions of their site"
 ON intentions FOR SELECT
 USING (
     EXISTS (
         SELECT 1 FROM profiles
         WHERE profiles.id = auth.uid()
-        AND profiles.parish_id = intentions.parish_id
+        AND profiles.site_id = intentions.site_id
         AND (profiles.role::text IN ('admin', 'editor', 'owner'))
     )
 );
 
-CREATE POLICY "Admins can update all intentions of their parish"
+CREATE POLICY "Admins can update all intentions of their site"
 ON intentions FOR UPDATE
 USING (
     EXISTS (
         SELECT 1 FROM profiles
         WHERE profiles.id = auth.uid()
-        AND profiles.parish_id = intentions.parish_id
+        AND profiles.site_id = intentions.site_id
         AND (profiles.role::text IN ('admin', 'editor', 'owner'))
     )
 );
 
-CREATE POLICY "Admins can delete all intentions of their parish"
+CREATE POLICY "Admins can delete all intentions of their site"
 ON intentions FOR DELETE
 USING (
     EXISTS (
         SELECT 1 FROM profiles
         WHERE profiles.id = auth.uid()
-        AND profiles.parish_id = intentions.parish_id
+        AND profiles.site_id = intentions.site_id
         AND (profiles.role::text IN ('admin', 'editor', 'owner'))
     )
 );

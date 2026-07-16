@@ -24,7 +24,7 @@ export default async function CancelReservationPage({
         .select(`
             *,
             reservation_types (name),
-            parishes (name)
+            sites (name)
         `)
         .eq('id', id)
         .single()

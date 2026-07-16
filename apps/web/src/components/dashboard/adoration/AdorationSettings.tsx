@@ -1,7 +1,7 @@
 "use client"
 
 import { useState } from 'react'
-import { updateParishAdorationSchedule } from '@/actions/adoration'
+import { updateSiteAdorationSchedule } from '@/actions/adoration'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card'
 import { Checkbox } from '@/components/ui/checkbox'
@@ -11,7 +11,7 @@ import { toast } from 'sonner'
 import { Loader2, Save, Calendar, Clock } from 'lucide-react'
 
 interface AdorationSettingsProps {
-    parishId: string
+    siteId: string
     initialSlots: any[]
     onUpdate?: () => void
 }
@@ -26,7 +26,7 @@ const DAYS = [
     { id: 0, label: 'Nedeľa' },
 ]
 
-export function AdorationSettings({ parishId, initialSlots, onUpdate }: AdorationSettingsProps) {
+export function AdorationSettings({ siteId, initialSlots, onUpdate }: AdorationSettingsProps) {
     const [isSaving, setIsSaving] = useState(false)
 
     // Calculate initial state from existing active slots
@@ -57,7 +57,7 @@ export function AdorationSettings({ parishId, initialSlots, onUpdate }: Adoratio
         }
 
         setIsSaving(true)
-        const res = await updateParishAdorationSchedule(parishId, config)
+        const res = await updateSiteAdorationSchedule(siteId, config)
         if (res.success) {
             toast.success('Rozvrh bol úspešne aktualizovaný')
             onUpdate?.()

@@ -73,7 +73,7 @@ export default function RegisterPage() {
                 <div className="text-center mb-8">
                     <Link href="/" className="inline-flex items-center gap-2">
                         <span className="text-3xl">⛪</span>
-                        <span className="font-bold text-2xl">Parochia.one</span>
+                        <span className="font-bold text-2xl">Dpapp.one</span>
                     </Link>
                 </div>
 
@@ -155,14 +155,14 @@ export default function RegisterPage() {
                             </p>
                         </div>
 
-                        {/* Parish name */}
+                        {/* Site name */}
                         <div>
-                            <label htmlFor="parishName" className="block text-sm font-medium mb-2">
+                            <label htmlFor="siteName" className="block text-sm font-medium mb-2">
                                 Názov farnosti <span className="text-[var(--color-muted)]">(voliteľné)</span>
                             </label>
                             <input
-                                id="parishName"
-                                name="parishName"
+                                id="siteName"
+                                name="siteName"
                                 type="text"
                                 placeholder="Farnosť sv. Martina"
                                 className="w-full px-4 py-3 rounded-lg border border-[var(--color-border)] bg-[var(--color-background)] focus:ring-2 focus:ring-[var(--color-primary)] focus:border-transparent transition"

@@ -1,5 +1,5 @@
 import { createClient } from '@/lib/supabase/server'
-import { sendParishEmail } from '@/lib/email'
+import { sendSiteEmail } from '@/lib/email'
 import { addDays, format } from 'date-fns'
 
 export async function GET(request: Request) {
@@ -46,8 +46,8 @@ export async function GET(request: Request) {
         if (!res.client_email) continue
 
         // Send Reminder
-        const result = await sendParishEmail({
-            parishId: res.parish_id,
+        const result = await sendSiteEmail({
+            siteId: res.site_id,
             to: res.client_email,
             subject: `Pripomienka rezervácie: ${res.reservation_types?.name}`,
             html: `

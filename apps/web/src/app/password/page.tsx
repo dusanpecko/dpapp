@@ -84,7 +84,7 @@ export default function PasswordPage() {
                 </div>
 
                 <p className="text-center text-slate-400 text-sm font-medium">
-                    &copy; 2026 Parochia.one &bull; Všetky práva vyhradené
+                    &copy; 2026 Dpapp.one &bull; Všetky práva vyhradené
                 </p>
             </div>
         </div>

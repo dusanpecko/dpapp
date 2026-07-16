@@ -20,13 +20,13 @@ export default async function NewsletterLayout({
 
     const { data: profile } = await supabase
         .from('profiles')
-        .select('*, parishes(*)')
+        .select('*, sites(*)')
         .eq('id', user.id)
         .single()
 
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    const parish = (profile as any)?.parishes as { name: string, subscription_tier: string } | null
-    const subscriptionTier = parish?.subscription_tier || 'free'
+    const site = (profile as any)?.sites as { name: string, subscription_tier: string } | null
+    const subscriptionTier = site?.subscription_tier || 'free'
     const featureEnabled = TIER_CONFIG[subscriptionTier as keyof typeof TIER_CONFIG]?.features?.newsletter ?? false
 
     if (!featureEnabled) {

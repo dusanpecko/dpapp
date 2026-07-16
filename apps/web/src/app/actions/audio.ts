@@ -8,7 +8,7 @@ import { revalidatePath } from 'next/cache'
 
 const AUDIO_COST = 2000 // Cheaper than image (5000)
 
-export async function generateSacramentAudio(text: string, parishId: string, voice: 'alloy' | 'onyx' | 'nova' | 'shimmer' = 'onyx') {
+export async function generateSacramentAudio(text: string, siteId: string, voice: 'alloy' | 'onyx' | 'nova' | 'shimmer' = 'onyx') {
     try {
         const supabase = await createClient()
         const { data: { user } } = await supabase.auth.getUser()
@@ -24,19 +24,19 @@ export async function generateSacramentAudio(text: string, parishId: string, voi
         // Limit text length to avoid huge costs/timeouts
         const truncatedText = text.substring(0, 4096)
 
-        // 1. Get Parish Data & Check permissions
-        const { data: parish, error: parishError } = await supabase
-            .from('parishes')
+        // 1. Get Site Data & Check permissions
+        const { data: site, error: siteError } = await supabase
+            .from('sites')
             .select('id, subscription_tier, ai_credits')
-            .eq('id', parishId)
+            .eq('id', siteId)
             .single()
 
-        if (parishError || !parish) {
+        if (siteError || !site) {
             return { error: 'Farnosť nenájdená' }
         }
 
         // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        const p = parish as any
+        const p = site as any
         const tier = (p.subscription_tier as SubscriptionTier) || SUBSCRIPTION_TIERS.FREE
 
         const tierConfig = TIER_CONFIG[tier]
@@ -69,7 +69,7 @@ export async function generateSacramentAudio(text: string, parishId: string, voi
 
         // 3. Upload to B2
         // Save to 'audio' folder
-        const uploadResult = await uploadBuffer(buffer, 'audio/mpeg', `parishes/${p.id}/audio`)
+        const uploadResult = await uploadBuffer(buffer, 'audio/mpeg', `sites/${p.id}/audio`)
 
         if (!uploadResult) {
             throw new Error('Failed to upload audio to permanent storage')
@@ -79,7 +79,7 @@ export async function generateSacramentAudio(text: string, parishId: string, voi
 
         // 4. Save to Media Library
         const { error: dbError } = await (supabase.from('media') as any).insert({
-            parish_id: p.id,
+            site_id: p.id,
             name: `Audio: ${truncatedText.substring(0, 20)}...`,
             file_path: key,
             url: permanentUrl,
@@ -95,7 +95,7 @@ export async function generateSacramentAudio(text: string, parishId: string, voi
 
         // 5. Deduct Credits
         const { error: updateError } = await (supabase as any).rpc('decrement_ai_credits', {
-            parish_id: p.id,
+            site_id: p.id,
             amount: AUDIO_COST
         })
 
@@ -105,7 +105,7 @@ export async function generateSacramentAudio(text: string, parishId: string, voi
 
         // 6. Increment Storage
         await (supabase as any).rpc('increment_storage_used', {
-            parish_id: p.id,
+            site_id: p.id,
             amount: buffer.length
         })
 

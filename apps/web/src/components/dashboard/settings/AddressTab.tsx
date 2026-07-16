@@ -9,7 +9,7 @@ import { updateAddress } from '@/app/dashboard/settings/actions'
 import { type AddressData } from '@/app/dashboard/settings/schemas'
 
 interface AddressTabProps {
-    parishId: string
+    siteId: string
     initialData: AddressData & {
         bankAccountNumber?: string
         ico?: string
@@ -17,7 +17,7 @@ interface AddressTabProps {
     }
 }
 
-export function AddressTab({ parishId, initialData }: AddressTabProps) {
+export function AddressTab({ siteId, initialData }: AddressTabProps) {
     const [isLoading, setIsLoading] = useState(false)
     const [success, setSuccess] = useState(false)
     const [error, setError] = useState<string | null>(null)
@@ -40,7 +40,7 @@ export function AddressTab({ parishId, initialData }: AddressTabProps) {
         }
 
         try {
-            const res = await updateAddress(parishId, data)
+            const res = await updateAddress(siteId, data)
             if (res.error) {
                 setError(res.error)
             } else {

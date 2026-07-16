@@ -57,7 +57,7 @@ export interface OrganizationType {
 }
 
 export const ORGANIZATION_TYPES: OrganizationType[] = [
-    { id: 'parish', label: 'Farnosť', description: 'Rímskokatolícka farnosť', icon: '⛪' },
+    { id: 'site', label: 'Farnosť', description: 'Rímskokatolícka farnosť', icon: '⛪' },
     { id: 'community', label: 'Spoločenstvo', description: 'Mládežnícke alebo modlitebné spoločenstvo', icon: '🔥' },
     { id: 'order', label: 'Rehoľa', description: 'Rehoľný dom alebo inštitút', icon: '🙏' },
     { id: 'organization', label: 'Organizácia', description: 'Nezisková organizácia alebo hnutie', icon: '🤝' },
@@ -92,7 +92,7 @@ export const SECTIONS_CONFIG: Record<string, SectionConfig> = {
     map: { id: 'map', label: 'Mapa', description: 'Kde nás nájdete', aiPrompt: 'Map integration placeholder.' },
 
     // New Sections for Expanded Pages
-    mass_times: { id: 'mass_times', label: 'Farský rozvrh', description: 'Rozpis omší, úradné hodiny a spovedanie (globálne dáta)', aiPrompt: 'Schedule section placeholder. Data is pulled from global parish settings. Focus only on title and showMasses/showOffice/showConfessions toggles (true/false).' },
+    mass_times: { id: 'mass_times', label: 'Farský rozvrh', description: 'Rozpis omší, úradné hodiny a spovedanie (globálne dáta)', aiPrompt: 'Schedule section placeholder. Data is pulled from global site settings. Focus only on title and showMasses/showOffice/showConfessions toggles (true/false).' },
     liturgical_calendar: { id: 'liturgical_calendar', label: 'Liturgický kalendár', description: 'Dnešné čítania a sviatky', aiPrompt: 'Integration with liturgical calendar API.' },
     events_list: { id: 'events_list', label: 'Zoznam podujatí', description: 'Kalendár a zoznam akcií', aiPrompt: 'Upcoming events list or calendar.' },
     gallery_grid: { id: 'gallery_grid', label: 'Fotogaléria', description: 'Mriežka s fotkami', aiPrompt: 'Photo gallery grid.' },
@@ -195,7 +195,7 @@ export const AVAILABLE_PAGES: PageConfig[] = [
         id: 'announcements',
         label: 'Farské oznamy',
         description: 'Aktuálne nedeľné oznamy',
-        aiContext: 'Weekly parish announcements.',
+        aiContext: 'Weekly site announcements.',
         defaultSections: ['announcements'],
         availableSections: ['announcements']
     },

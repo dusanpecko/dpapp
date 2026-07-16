@@ -8,7 +8,7 @@ import { StructureTab } from '@/components/dashboard/settings/StructureTab'
 import { PeopleTab } from '@/components/dashboard/settings/PeopleTab'
 import { SecurityTab } from '@/components/dashboard/settings/SecurityTab'
 import { TabsWrapper } from '@/components/dashboard/settings/TabsWrapper'
-import { CreateParishOnboarding } from '@/components/dashboard/CreateParishOnboarding'
+import { CreateSiteOnboarding } from '@/components/dashboard/CreateSiteOnboarding'
 import { LocalizationTab } from '@/components/dashboard/settings/LocalizationTab'
 import { SmtpTab } from '@/components/dashboard/settings/SmtpTab'
 import { MaintenanceTab } from '@/components/dashboard/settings/MaintenanceTab'
@@ -26,38 +26,38 @@ export default async function SettingsPage() {
     // Načítaj dáta farnosti
     const { data: profile } = await supabase
         .from('profiles')
-        .select('parish_id')
+        .select('site_id')
         .eq('id', user.id)
         .single()
 
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    if (!(profile as any)?.parish_id) {
-        return <CreateParishOnboarding />
+    if (!(profile as any)?.site_id) {
+        return <CreateSiteOnboarding />
     }
 
-    const parishId = (profile as any).parish_id
+    const siteId = (profile as any).site_id
 
-    // Parish Data
-    const { data: parish } = await supabase
-        .from('parishes')
+    // Site Data
+    const { data: site } = await supabase
+        .from('sites')
         .select('*')
-        .eq('id', parishId)
+        .eq('id', siteId)
         .single()
 
-    if (!parish) return <div>Farnosť nenájdená</div>
+    if (!site) return <div>Farnosť nenájdená</div>
 
     // Sub-tables Data
-    const { data: affiliates } = await supabase.from('affiliates').select('*').eq('parish_id', parishId).order('name')
-    const { data: priests } = await supabase.from('priests').select('*').eq('parish_id', parishId)
+    const { data: affiliates } = await supabase.from('affiliates').select('*').eq('site_id', siteId).order('name')
+    const { data: priests } = await supabase.from('priests').select('*').eq('site_id', siteId)
 
     // Resource Usage Data
     const usageData = {
-        storageUsed: (parish as any).storage_used || 0,
-        aiCredits: (parish as any).ai_credits || 0,
+        storageUsed: (site as any).storage_used || 0,
+        aiCredits: (site as any).ai_credits || 0,
     }
 
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    const p = parish as any
+    const p = site as any
 
     // Priprav dáta pre komponenty
     const generalData = {
@@ -125,43 +125,43 @@ export default async function SettingsPage() {
             </div>
 
             <TabsWrapper
-                generalTab={<GeneralTab parishId={p.id} initialData={generalData} subscriptionTier={(parish as any).subscription_tier || 'free'} />}
-                addressTab={<AddressTab parishId={p.id} initialData={{ ...addressData, ...billingData }} />}
-                billingTab={<BillingTab parishId={p.id} initialData={billingData} subscriptionTier={(parish as any).subscription_tier || 'free'} usageData={usageData} />}
+                generalTab={<GeneralTab siteId={p.id} initialData={generalData} subscriptionTier={(site as any).subscription_tier || 'free'} />}
+                addressTab={<AddressTab siteId={p.id} initialData={{ ...addressData, ...billingData }} />}
+                billingTab={<BillingTab siteId={p.id} initialData={billingData} subscriptionTier={(site as any).subscription_tier || 'free'} usageData={usageData} />}
                 structureTab={
                     <StructureTab
-                        parishId={p.id}
+                        siteId={p.id}
                         initialData={structureData}
                         affiliates={(affiliates || []) as any}
                     />
                 }
                 peopleTab={
                     <PeopleTab
-                        parishId={p.id}
+                        siteId={p.id}
                         priests={(priests || []) as any}
                     />
                 }
-                appearanceTab={<AppearanceTab parishId={p.id} initialData={appearanceData} subscriptionTier={(parish as any).subscription_tier || 'free'} />}
+                appearanceTab={<AppearanceTab siteId={p.id} initialData={appearanceData} subscriptionTier={(site as any).subscription_tier || 'free'} />}
                 securityTab={<SecurityTab />}
-                localizationTab={<LocalizationTab parishId={p.id} initialData={localeData} />}
-                smtpTab={<SmtpTab parishId={p.id} initialData={smtpData} subscriptionTier={(parish as any).subscription_tier || 'free'} />}
+                localizationTab={<LocalizationTab siteId={p.id} initialData={localeData} />}
+                smtpTab={<SmtpTab siteId={p.id} initialData={smtpData} subscriptionTier={(site as any).subscription_tier || 'free'} />}
                 newsletterTab={
                     <NewsletterTab
-                        parishId={p.id}
+                        siteId={p.id}
                         isConnected={!!p.mailerlite_api_key && !!p.mailerlite_group_id}
                         hasKey={!!p.mailerlite_api_key}
                         fromEmail={p.mailerlite_from_email}
-                        subscriptionTier={(parish as any).subscription_tier || 'free'}
+                        subscriptionTier={(site as any).subscription_tier || 'free'}
                     />
                 }
                 reservationsTab={
                     <ReservationsTab
-                        parishId={p.id}
+                        siteId={p.id}
                         activeModules={p.active_modules || []}
-                        subscriptionTier={(parish as any).subscription_tier || 'free'}
+                        subscriptionTier={(site as any).subscription_tier || 'free'}
                     />
                 }
-                maintenanceTab={<MaintenanceTab parishId={p.id} initialData={maintenanceData} />}
+                maintenanceTab={<MaintenanceTab siteId={p.id} initialData={maintenanceData} />}
             />
         </div>
     )

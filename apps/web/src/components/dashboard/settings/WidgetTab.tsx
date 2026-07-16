@@ -12,11 +12,11 @@ import { type WidgetSettingsData } from '@/app/dashboard/settings/schemas'
 import { Facebook, Instagram, Youtube, Twitter, MessageCircle, Layout, Plus, Trash2, MousePointer2, GripVertical, Layers } from 'lucide-react'
 
 interface WidgetTabProps {
-    parishId: string
+    siteId: string
     initialData: WidgetSettingsData
 }
 
-export function WidgetTab({ parishId, initialData }: WidgetTabProps) {
+export function WidgetTab({ siteId, initialData }: WidgetTabProps) {
     const [isLoading, setIsLoading] = useState(false)
     const [success, setSuccess] = useState(false)
     const [error, setError] = useState<string | null>(null)
@@ -31,7 +31,7 @@ export function WidgetTab({ parishId, initialData }: WidgetTabProps) {
         setError(null)
 
         try {
-            const res = await updateWidgetSettings(parishId, { socialLinks, footer })
+            const res = await updateWidgetSettings(siteId, { socialLinks, footer })
             if (res.error) {
                 setError(res.error)
             } else {

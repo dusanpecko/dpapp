@@ -25,12 +25,12 @@ interface LibraryFile {
 }
 
 interface AIKnowledgeBaseProps {
-    parishId: string
+    siteId: string
     initialFiles: LibraryFile[]
     subscriptionTier?: string
 }
 
-export function AIKnowledgeBase({ parishId, initialFiles, subscriptionTier = 'free' }: AIKnowledgeBaseProps) {
+export function AIKnowledgeBase({ siteId, initialFiles, subscriptionTier = 'free' }: AIKnowledgeBaseProps) {
     const [files, setFiles] = useState<LibraryFile[]>(initialFiles)
     const [isUploading, setIsUploading] = useState(false)
     const [uploadProgress, setUploadProgress] = useState(0) // Simulated progress
@@ -56,7 +56,7 @@ export function AIKnowledgeBase({ parishId, initialFiles, subscriptionTier = 'fr
 
         const formData = new FormData()
         formData.append('file', file)
-        formData.append('parishId', parishId)
+        formData.append('siteId', siteId)
 
         const res = await processAndIndexDocument(formData)
 
@@ -88,7 +88,7 @@ export function AIKnowledgeBase({ parishId, initialFiles, subscriptionTier = 'fr
         const fileName = confirmDeleteFile
         setConfirmDeleteFile(null) // Close dialog immediately or keep it? Better close.
 
-        const res = await deleteDocument(parishId, fileName)
+        const res = await deleteDocument(siteId, fileName)
 
         if (res.error) {
             toast.error('Chyba: ' + res.error)

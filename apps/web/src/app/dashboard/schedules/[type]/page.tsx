@@ -24,28 +24,28 @@ export default async function ScheduleEditPage({ params }: { params: Promise<{ t
 
     const { data: profile } = await supabase
         .from('profiles')
-        .select('parish_id')
+        .select('site_id')
         .eq('id', user.id)
         .single()
 
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    const parishId = (profile as any)?.parish_id
+    const siteId = (profile as any)?.site_id
 
-    if (!parishId) redirect('/dashboard')
+    if (!siteId) redirect('/dashboard')
 
     // Fetch existing schedule data
     const { data: schedule } = await supabase
-        .from('parish_schedules')
+        .from('site_schedules')
         .select('*')
-        .eq('parish_id', parishId)
+        .eq('site_id', siteId)
         .eq('type', type)
         .single()
 
-    // Fetch parish config for languages and tier
-    const { data: parish } = await supabase
-        .from('parishes')
+    // Fetch site config for languages and tier
+    const { data: site } = await supabase
+        .from('sites')
         .select('subscription_tier, supported_languages, language')
-        .eq('id', parishId)
+        .eq('id', siteId)
         .single()
 
     // IF type is MASS, fetch masses from the masses table
@@ -54,24 +54,24 @@ export default async function ScheduleEditPage({ params }: { params: Promise<{ t
         const { data: massData } = await supabase
             .from('masses')
             .select('*')
-            .eq('parish_id', parishId)
+            .eq('site_id', siteId)
             .order('day_of_week', { ascending: true })
             .order('time', { ascending: true })
         masses = massData || []
     }
 
-    const tier = (parish as any)?.subscription_tier || 'free'
+    const tier = (site as any)?.subscription_tier || 'free'
     const canUseAI = TIER_CONFIG[tier as keyof typeof TIER_CONFIG]?.features?.aiBuilder ?? false
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    const supportedLanguages = (parish as any)?.supported_languages || ['sk']
-    const primaryLanguage = (parish as any)?.language || 'sk'
+    const supportedLanguages = (site as any)?.supported_languages || ['sk']
+    const primaryLanguage = (site as any)?.language || 'sk'
 
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     const activeSchedule = schedule as any | null
 
     return (
         <ScheduleEditor
-            parishId={parishId}
+            siteId={siteId}
             scheduleType={type}
             initialTitle={activeSchedule?.title || label}
             initialDescription={activeSchedule?.description}

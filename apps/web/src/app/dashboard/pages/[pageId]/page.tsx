@@ -1,4 +1,4 @@
-import { getPage, getParishPages } from '../actions'
+import { getPage, getSitePages } from '../actions'
 import { PageEditor } from '@/components/dashboard/pages/PageEditor'
 import { notFound } from 'next/navigation'
 import { Button } from '@/components/ui/button'
@@ -21,39 +21,39 @@ export default async function EditPage({ params }: PageProps) {
     }
 
     const supabase = await createClient()
-    const { data: parish } = await supabase
-        .from('parishes')
+    const { data: site } = await supabase
+        .from('sites')
         .select('id, subscription_tier')
-        .eq('id', page.parish_id)
+        .eq('id', page.site_id)
         .single()
 
     const { data: allPages } = await supabase
         .from('pages')
         .select('title, slug')
-        .eq('parish_id', page.parish_id)
+        .eq('site_id', page.site_id)
         .order('title', { ascending: true })
 
-    // Fetch reservation types for the parish
+    // Fetch reservation types for the site
     const { data: reservationTypes } = await supabase
         .from('reservation_types' as any)
         .select('id, name')
-        .eq('parish_id', page.parish_id)
+        .eq('site_id', page.site_id)
         .eq('is_active', true)
         .order('name')
 
-    // Fetch priests for the parish
+    // Fetch priests for the site
     const { data: reservationPriests } = await supabase
         .from('reservation_priests' as any)
         .select('id, name')
-        .eq('parish_id', page.parish_id)
+        .eq('site_id', page.site_id)
         .eq('is_active', true)
         .order('name')
 
-    // Fetch rooms for the parish
+    // Fetch rooms for the site
     const { data: reservationRooms } = await supabase
         .from('reservation_rooms' as any)
         .select('id, name')
-        .eq('parish_id', page.parish_id)
+        .eq('site_id', page.site_id)
         .eq('is_active', true)
         .order('name')
 
@@ -85,8 +85,8 @@ export default async function EditPage({ params }: PageProps) {
             </div>
 
             <PageEditor
-                parishId={parish?.id || ''}
-                parishSubscription={(parish as any)?.subscription_tier || 'free'}
+                siteId={site?.id || ''}
+                siteSubscription={(site as any)?.subscription_tier || 'free'}
                 initialData={pageData}
                 pages={(allPages as any[]) || []}
                 reservationTypes={(reservationTypes as any[]) || []}

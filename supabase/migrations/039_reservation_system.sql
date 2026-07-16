@@ -3,7 +3,7 @@
 -- 1. Reservation Rooms
 CREATE TABLE IF NOT EXISTS reservation_rooms (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-  parish_id UUID REFERENCES parishes(id) ON DELETE CASCADE,
+  site_id UUID REFERENCES sites(id) ON DELETE CASCADE,
   
   name TEXT NOT NULL,
   description TEXT,
@@ -30,7 +30,7 @@ CREATE POLICY "Admin full access for rooms" ON reservation_rooms
 -- 2. Reservation Types
 CREATE TABLE IF NOT EXISTS reservation_types (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-  parish_id UUID REFERENCES parishes(id) ON DELETE CASCADE,
+  site_id UUID REFERENCES sites(id) ON DELETE CASCADE,
   
   name TEXT NOT NULL,
   description TEXT,
@@ -63,7 +63,7 @@ CREATE POLICY "Admin full access for types" ON reservation_types
 -- 3. Reservation Priests
 CREATE TABLE IF NOT EXISTS reservation_priests (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-  parish_id UUID REFERENCES parishes(id) ON DELETE CASCADE,
+  site_id UUID REFERENCES sites(id) ON DELETE CASCADE,
   user_id UUID REFERENCES public.profiles(id), -- Link to optional system user
   
   name TEXT NOT NULL,
@@ -177,7 +177,7 @@ CREATE POLICY "Admin full access for exceptions" ON reservation_exceptions
 -- 7. Reservations
 CREATE TABLE IF NOT EXISTS reservations (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-  parish_id UUID REFERENCES parishes(id) ON DELETE CASCADE,
+  site_id UUID REFERENCES sites(id) ON DELETE CASCADE,
   
   priest_id UUID REFERENCES reservation_priests(id),
   type_id UUID REFERENCES reservation_types(id),
@@ -228,7 +228,7 @@ CREATE POLICY "Admin full access for reservations" ON reservations
   );
 
 -- Indexes
-CREATE INDEX IF NOT EXISTS idx_reservations_parish ON reservations(parish_id);
+CREATE INDEX IF NOT EXISTS idx_reservations_site ON reservations(site_id);
 CREATE INDEX IF NOT EXISTS idx_reservations_priest ON reservations(priest_id);
 CREATE INDEX IF NOT EXISTS idx_reservations_date ON reservations(reservation_date);
 CREATE INDEX IF NOT EXISTS idx_reservations_status ON reservations(status);

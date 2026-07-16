@@ -5,23 +5,23 @@ export default async function SacramentsPage() {
     const supabase = await createClient()
     const { data: { user } } = await supabase.auth.getUser()
 
-    // Fetch profile with parish relation
+    // Fetch profile with site relation
     const { data: profile } = await supabase
         .from('profiles')
-        .select('parish_id')
+        .select('site_id')
         .eq('id', user?.id!)
         .single()
 
     let sacraments: any[] = []
 
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    const parishId = (profile as any)?.parish_id
+    const siteId = (profile as any)?.site_id
 
-    if (parishId) {
+    if (siteId) {
         const { data } = await supabase
             .from('sacraments')
             .select('*')
-            .eq('parish_id', parishId)
+            .eq('site_id', siteId)
 
         if (data) sacraments = data
     }

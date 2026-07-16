@@ -5,12 +5,12 @@ import { createClient } from '@/lib/supabase/server'
 import { revalidatePath } from 'next/cache'
 import { redirect } from 'next/navigation'
 
-const CreateParishSchema = z.object({
+const CreateSiteSchema = z.object({
     name: z.string().min(3, 'Názov musí mať aspoň 3 znaky'),
     city: z.string().min(1, 'Mesto je povinné'),
 })
 
-export async function createParish(formData: FormData) {
+export async function createSite(formData: FormData) {
     const supabase = await createClient()
 
     // 1. Validácia
@@ -19,7 +19,7 @@ export async function createParish(formData: FormData) {
         city: formData.get('city'),
     }
 
-    const result = CreateParishSchema.safeParse(rawData)
+    const result = CreateSiteSchema.safeParse(rawData)
     if (!result.success) {
         return { error: 'Neplatné dáta' }
     }
@@ -34,7 +34,7 @@ export async function createParish(formData: FormData) {
         .replace(/^-+|-+$/g, '') // odstráň pomlčky na začiatku a konci
 
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    const { data: parish, error: parishError } = await (supabase.from('parishes') as any)
+    const { data: site, error: siteError } = await (supabase.from('sites') as any)
         .insert({
             name: result.data.name,
             slug: `${slug}-${Math.floor(Math.random() * 1000)}`, // unikátny slug
@@ -45,15 +45,15 @@ export async function createParish(formData: FormData) {
         .select()
         .single()
 
-    if (parishError) {
-        return { error: parishError.message }
+    if (siteError) {
+        return { error: siteError.message }
     }
 
     // 3. Prepoj usera s farnosťou a nastav rolu 'owner'
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     const { error: profileError } = await (supabase.from('profiles') as any)
         .update({
-            parish_id: parish.id,
+            site_id: site.id,
             role: 'owner'
         })
         .eq('id', user.id)

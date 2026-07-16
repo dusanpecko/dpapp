@@ -16,21 +16,21 @@ export default async function PostsPage() {
 
     const { data: rawProfile } = await supabase
         .from('profiles')
-        .select('parish_id')
+        .select('site_id')
         .eq('id', user.id)
         .single()
 
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     const profile = rawProfile as any
-    const parishId = profile?.parish_id
+    const siteId = profile?.site_id
 
-    if (!parishId) redirect('/dashboard')
+    if (!siteId) redirect('/dashboard')
 
     // Fetch posts of type 'news'
     const { data: rawPosts, error } = await supabase
         .from('posts')
         .select('*')
-        .eq('parish_id', parishId)
+        .eq('site_id', siteId)
         .eq('type', 'news')
         .order('created_at', { ascending: false })
 

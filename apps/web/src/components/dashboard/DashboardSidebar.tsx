@@ -36,12 +36,12 @@ interface DashboardSidebarProps {
     userEmail: string | undefined
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     profile: any
-    parishName: string | undefined
-    parishId: string | undefined
+    siteName: string | undefined
+    siteId: string | undefined
     subscriptionTier: string
 }
 
-const getSidebarConfig = (parishId: string | undefined, subscriptionTier: string = 'free'): SidebarGroup[] => {
+const getSidebarConfig = (siteId: string | undefined, subscriptionTier: string = 'free'): SidebarGroup[] => {
     const isNewsletterEnabled = TIER_CONFIG[subscriptionTier as keyof typeof TIER_CONFIG]?.features?.newsletter ?? false
 
 
@@ -99,9 +99,9 @@ const getSidebarConfig = (parishId: string | undefined, subscriptionTier: string
     ]
 }
 
-export function DashboardSidebar({ userEmail, profile, parishName, parishId, subscriptionTier = 'free' }: DashboardSidebarProps) {
+export function DashboardSidebar({ userEmail, profile, siteName, siteId, subscriptionTier = 'free' }: DashboardSidebarProps) {
     const pathname = usePathname()
-    const sidebarConfig = getSidebarConfig(parishId, subscriptionTier)
+    const sidebarConfig = getSidebarConfig(siteId, subscriptionTier)
 
     // State to track open groups. Map group label to boolean.
     const [openGroups, setOpenGroups] = useState<Record<string, boolean>>(() => {
@@ -131,7 +131,7 @@ export function DashboardSidebar({ userEmail, profile, parishName, parishId, sub
             <div className="h-16 flex items-center px-6 border-b border-[var(--color-border)] shrink-0">
                 <Link href="/dashboard" className="flex items-center gap-2">
                     <span className="text-2xl">⛪</span>
-                    <span className="font-bold text-lg">Parochia</span>
+                    <span className="font-bold text-lg">Dpapp</span>
                 </Link>
             </div>
 
@@ -203,12 +203,12 @@ export function DashboardSidebar({ userEmail, profile, parishName, parishId, sub
                 </div>
             </nav>
 
-            {/* Parish info */}
-            {parishName && (
+            {/* Site info */}
+            {siteName && (
                 <div className="p-4 border-t border-[var(--color-border)] shrink-0">
                     <p className="text-xs text-[var(--color-muted)] mb-1">Farnosť</p>
                     <p className="font-medium text-sm truncate">
-                        {parishName}
+                        {siteName}
                     </p>
                 </div>
             )}

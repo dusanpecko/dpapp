@@ -6,15 +6,15 @@ import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Plus, Trash2, GripVertical, Save, ExternalLink } from 'lucide-react'
-import { type MenuItem, saveParishMenu } from '@/app/dashboard/pages/menu/actions'
+import { type MenuItem, saveSiteMenu } from '@/app/dashboard/pages/menu/actions'
 import { toast } from 'sonner'
 
 interface MenuEditorProps {
     initialItems: MenuItem[]
-    parishId: string
+    siteId: string
 }
 
-export function MenuEditor({ initialItems, parishId }: MenuEditorProps) {
+export function MenuEditor({ initialItems, siteId }: MenuEditorProps) {
     const [items, setItems] = useState<MenuItem[]>(initialItems)
     const [isSaving, setIsSaving] = useState(false)
 
@@ -43,7 +43,7 @@ export function MenuEditor({ initialItems, parishId }: MenuEditorProps) {
     const onSave = async () => {
         setIsSaving(true)
         try {
-            const res = await saveParishMenu(items)
+            const res = await saveSiteMenu(items)
             if (res.error) {
                 toast.error('Chyba pri ukladaní menu: ' + res.error)
             } else {

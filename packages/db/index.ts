@@ -1,1 +1,1 @@
-export * from '@parochia/types';
+export * from '@dpapp/types';

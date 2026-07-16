@@ -1,10 +1,10 @@
 -- =====================================================
--- PAROCHIA.ONE - Extend Parish Schema
+-- DPAPP.ONE - Extend Site Schema
 -- Migrácia 007: Fakturačné údaje, Štruktúra, Kňazi, Filiálky
 -- =====================================================
 
--- 1. Rozšírenie tabuľky parishes (Fakturácia a Štruktúra)
-ALTER TABLE parishes
+-- 1. Rozšírenie tabuľky sites (Fakturácia a Štruktúra)
+ALTER TABLE sites
 ADD COLUMN IF NOT EXISTS bank_account_number TEXT,
 ADD COLUMN IF NOT EXISTS ico TEXT,
 ADD COLUMN IF NOT EXISTS dic TEXT,
@@ -14,7 +14,7 @@ ADD COLUMN IF NOT EXISTS deanery TEXT;
 -- 2. Tabuľka pre filiálky (Affiliates)
 CREATE TABLE IF NOT EXISTS affiliates (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-  parish_id UUID REFERENCES parishes(id) ON DELETE CASCADE NOT NULL,
+  site_id UUID REFERENCES sites(id) ON DELETE CASCADE NOT NULL,
   name TEXT NOT NULL,
   address TEXT,
   created_at TIMESTAMPTZ DEFAULT NOW(),
@@ -30,8 +30,8 @@ CREATE POLICY "Public read affiliates" ON affiliates
 CREATE POLICY "Owners and admins can manage affiliates" ON affiliates
   FOR ALL TO authenticated
   USING (
-    parish_id IN (
-      SELECT parish_id FROM profiles 
+    site_id IN (
+      SELECT site_id FROM profiles 
       WHERE id = auth.uid() 
       AND role IN ('owner', 'admin')
     )
@@ -40,7 +40,7 @@ CREATE POLICY "Owners and admins can manage affiliates" ON affiliates
 -- 3. Tabuľka pre kňazov (Priests)
 CREATE TABLE IF NOT EXISTS priests (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-  parish_id UUID REFERENCES parishes(id) ON DELETE CASCADE NOT NULL,
+  site_id UUID REFERENCES sites(id) ON DELETE CASCADE NOT NULL,
   
   -- Osobné údaje
   first_name TEXT NOT NULL,
@@ -73,8 +73,8 @@ CREATE POLICY "Public read priests" ON priests
 CREATE POLICY "Owners and admins can manage priests" ON priests
   FOR ALL TO authenticated
   USING (
-    parish_id IN (
-      SELECT parish_id FROM profiles 
+    site_id IN (
+      SELECT site_id FROM profiles 
       WHERE id = auth.uid() 
       AND role IN ('owner', 'admin')
     )

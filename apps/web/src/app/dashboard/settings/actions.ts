@@ -25,12 +25,12 @@ export async function getSupabase() {
 // General Info
 // ----------------------------------------------------------------------------
 
-export async function updateGeneralInfo(parishId: string, data: GeneralInfoData) {
+export async function updateGeneralInfo(siteId: string, data: GeneralInfoData) {
     const supabase = await getSupabase()
 
     // 1. Získaj aktuálnu farnosť pre kontrolu oprávnení
-    const { data: parish } = await supabase.from('parishes').select('subscription_tier').eq('id', parishId).single()
-    if (!parish) return { error: 'Farnosť nenájdená' }
+    const { data: site } = await supabase.from('sites').select('subscription_tier').eq('id', siteId).single()
+    if (!site) return { error: 'Farnosť nenájdená' }
 
     // 2. Validácia dát
     const result = GeneralInfoSchema.safeParse(data)
@@ -38,13 +38,13 @@ export async function updateGeneralInfo(parishId: string, data: GeneralInfoData)
 
     // 3. Kontrola oprávnení pre custom domain
     // Získame aktuálne dáta farnosti pre porovnanie
-    const { data: currentParish } = await supabase.from('parishes').select('custom_domain').eq('id', parishId).single()
+    const { data: currentSite } = await supabase.from('sites').select('custom_domain').eq('id', siteId).single()
     const customDomainToSave = data.customDomain || null
 
     // Kontrolujeme práva len ak sa doména mení a nie je to zmazanie
-    if (customDomainToSave && (currentParish && customDomainToSave !== currentParish.custom_domain)) {
+    if (customDomainToSave && (currentSite && customDomainToSave !== currentSite.custom_domain)) {
         const { canAccess } = await import('@/lib/permissions')
-        if (!canAccess(parish, 'customDomain')) {
+        if (!canAccess(site, 'customDomain')) {
             return { error: 'Nemáte oprávnenie na vlastnú doménu (Vyžaduje Standard alebo Premium).' }
         }
     }
@@ -59,10 +59,10 @@ export async function updateGeneralInfo(parishId: string, data: GeneralInfoData)
 
         // Check uniqueness
         const { data: existing } = await supabase
-            .from('parishes')
+            .from('sites')
             .select('id')
             .eq('subdomain', subdomainToSave)
-            .neq('id', parishId)
+            .neq('id', siteId)
             .single()
 
         if (existing) {
@@ -71,7 +71,7 @@ export async function updateGeneralInfo(parishId: string, data: GeneralInfoData)
     }
 
     const { error } = await supabase
-        .from('parishes')
+        .from('sites')
         .update({
             name: data.name,
             email: data.email || null,
@@ -80,7 +80,7 @@ export async function updateGeneralInfo(parishId: string, data: GeneralInfoData)
             custom_domain: customDomainToSave || null,
             subdomain: subdomainToSave,
         } as any)
-        .eq('id', parishId)
+        .eq('id', siteId)
 
     if (error) return { error: error.message }
     revalidatePath('/dashboard/settings')
@@ -98,7 +98,7 @@ const AddressWithBillingSchema = AddressSchema.extend({
     dic: z.string().optional().or(z.literal('')),
 })
 
-export async function updateAddress(parishId: string, data: AddressData & { bankAccountNumber?: string; ico?: string; dic?: string }) {
+export async function updateAddress(siteId: string, data: AddressData & { bankAccountNumber?: string; ico?: string; dic?: string }) {
     const supabase = await getSupabase()
 
     // Validate address part
@@ -112,7 +112,7 @@ export async function updateAddress(parishId: string, data: AddressData & { bank
     if (!addressResult.success) return { error: 'Neplatné dáta adresy', details: addressResult.error.flatten() }
 
     const { error } = await supabase
-        .from('parishes')
+        .from('sites')
         .update({
             address: {
                 street: data.street,
@@ -124,7 +124,7 @@ export async function updateAddress(parishId: string, data: AddressData & { bank
             ico: data.ico || null,
             dic: data.dic || null
         } as any)
-        .eq('id', parishId)
+        .eq('id', siteId)
 
     if (error) return { error: error.message }
     revalidatePath('/dashboard/settings')
@@ -135,19 +135,19 @@ export async function updateAddress(parishId: string, data: AddressData & { bank
 // Appearance
 // ----------------------------------------------------------------------------
 
-export async function updateAppearance(parishId: string, data: AppearanceData) {
+export async function updateAppearance(siteId: string, data: AppearanceData) {
     const supabase = await getSupabase()
     const result = AppearanceSchema.safeParse(data)
     if (!result.success) return { error: 'Neplatné dáta', details: result.error.flatten() }
 
     // Fetch current settings to merge
-    const { data: currentParish } = await supabase
-        .from('parishes')
+    const { data: currentSite } = await supabase
+        .from('sites')
         .select('settings')
-        .eq('id', parishId)
+        .eq('id', siteId)
         .single()
 
-    const currentSettings = (currentParish?.settings as any) || {}
+    const currentSettings = (currentSite?.settings as any) || {}
     const newSettings = {
         ...currentSettings,
         theme: {
@@ -161,32 +161,32 @@ export async function updateAppearance(parishId: string, data: AppearanceData) {
     }
 
     const { error } = await supabase
-        .from('parishes')
+        .from('sites')
         .update({
             settings: newSettings,
             supported_languages: data.supportedLanguages,
             language: data.language
         } as any)
-        .eq('id', parishId)
+        .eq('id', siteId)
 
     if (error) return { error: error.message }
     revalidatePath('/dashboard/settings')
     return { success: true }
 }
 
-export async function updateWidgetSettings(parishId: string, data: WidgetSettingsData) {
+export async function updateWidgetSettings(siteId: string, data: WidgetSettingsData) {
     const supabase = await getSupabase()
     const result = WidgetSettingsSchema.safeParse(data)
     if (!result.success) return { error: 'Neplatné dáta', details: result.error.flatten() }
 
     // Fetch current settings to merge
-    const { data: currentParish } = await supabase
-        .from('parishes')
+    const { data: currentSite } = await supabase
+        .from('sites')
         .select('settings')
-        .eq('id', parishId)
+        .eq('id', siteId)
         .single()
 
-    const currentSettings = (currentParish?.settings as any) || {}
+    const currentSettings = (currentSite?.settings as any) || {}
     const newSettings = {
         ...currentSettings,
         socialLinks: data.socialLinks,
@@ -194,11 +194,11 @@ export async function updateWidgetSettings(parishId: string, data: WidgetSetting
     }
 
     const { error } = await supabase
-        .from('parishes')
+        .from('sites')
         .update({
             settings: newSettings,
         } as any)
-        .eq('id', parishId)
+        .eq('id', siteId)
 
     if (error) return { error: error.message }
     revalidatePath('/dashboard/settings')
@@ -210,19 +210,19 @@ export async function updateWidgetSettings(parishId: string, data: WidgetSetting
 // Billing Info (Fakturačné údaje)
 // ----------------------------------------------------------------------------
 
-export async function updateBillingInfo(parishId: string, data: BillingInfoData) {
+export async function updateBillingInfo(siteId: string, data: BillingInfoData) {
     const supabase = await getSupabase()
     const result = BillingInfoSchema.safeParse(data)
     if (!result.success) return { error: 'Neplatné dáta', details: result.error.flatten() }
 
     const { error } = await supabase
-        .from('parishes')
+        .from('sites')
         .update({
             bank_account_number: data.bankAccountNumber || null,
             ico: data.ico || null,
             dic: data.dic || null,
         } as any)
-        .eq('id', parishId)
+        .eq('id', siteId)
 
     if (error) return { error: error.message }
     revalidatePath('/dashboard/settings')
@@ -233,18 +233,18 @@ export async function updateBillingInfo(parishId: string, data: BillingInfoData)
 // Structure Info (Diecéza, Dekanát)
 // ----------------------------------------------------------------------------
 
-export async function updateStructureInfo(parishId: string, data: StructureInfoData) {
+export async function updateStructureInfo(siteId: string, data: StructureInfoData) {
     const supabase = await getSupabase()
     const result = StructureInfoSchema.safeParse(data)
     if (!result.success) return { error: 'Neplatné dáta', details: result.error.flatten() }
 
     const { error } = await supabase
-        .from('parishes')
+        .from('sites')
         .update({
             diocese: data.diocese || null,
             deanery: data.deanery || null,
         } as any)
-        .eq('id', parishId)
+        .eq('id', siteId)
 
     if (error) return { error: error.message }
     revalidatePath('/dashboard/settings')
@@ -255,17 +255,17 @@ export async function updateStructureInfo(parishId: string, data: StructureInfoD
 // Locale Info (Jazyk, Časové pásmo)
 // ----------------------------------------------------------------------------
 
-export async function updateLocaleInfo(parishId: string, data: LocaleInfoData) {
+export async function updateLocaleInfo(siteId: string, data: LocaleInfoData) {
     const supabase = await getSupabase()
     const result = LocaleInfoSchema.safeParse(data)
     if (!result.success) return { error: 'Neplatné dáta', details: result.error.flatten() }
 
     const { error } = await supabase
-        .from('parishes')
+        .from('sites')
         .update({
             timezone: data.timezone || null,
         } as any)
-        .eq('id', parishId)
+        .eq('id', siteId)
 
     if (error) return { error: error.message }
     revalidatePath('/dashboard/settings')
@@ -276,7 +276,7 @@ export async function updateLocaleInfo(parishId: string, data: LocaleInfoData) {
 // Affiliates (Filiálky)
 // ----------------------------------------------------------------------------
 
-export async function createAffiliate(parishId: string, data: AffiliateData) {
+export async function createAffiliate(siteId: string, data: AffiliateData) {
     const supabase = await getSupabase()
     const result = AffiliateSchema.safeParse(data)
     if (!result.success) return { error: 'Neplatné dáta' }
@@ -284,7 +284,7 @@ export async function createAffiliate(parishId: string, data: AffiliateData) {
     const { error } = await supabase
         .from('affiliates')
         .insert({
-            parish_id: parishId,
+            site_id: siteId,
             name: data.name,
             address: data.address || null
         } as any)
@@ -324,7 +324,7 @@ export async function deleteAffiliate(id: string) {
 // Priests (Kňazi)
 // ----------------------------------------------------------------------------
 
-export async function createPriest(parishId: string, data: PriestData) {
+export async function createPriest(siteId: string, data: PriestData) {
     const supabase = await getSupabase()
     const result = PriestSchema.safeParse(data)
     if (!result.success) return { error: 'Neplatné dáta' }
@@ -332,7 +332,7 @@ export async function createPriest(parishId: string, data: PriestData) {
     const { error } = await supabase
         .from('priests')
         .insert({
-            parish_id: parishId,
+            site_id: siteId,
             first_name: data.firstName,
             last_name: data.lastName,
             title: data.title || null,
@@ -429,15 +429,15 @@ export async function updatePassword(currentPassword: string, newPassword: strin
 // SMTP Settings
 // ----------------------------------------------------------------------------
 
-export async function updateSmtpSettings(parishId: string, data: SmtpSettingsData) {
+export async function updateSmtpSettings(siteId: string, data: SmtpSettingsData) {
     const supabase = await getSupabase()
 
     // 1. Check permissions
-    const { data: parish } = await supabase.from('parishes').select('subscription_tier').eq('id', parishId).single()
-    if (!parish) return { error: 'Farnosť nenájdená' }
+    const { data: site } = await supabase.from('sites').select('subscription_tier').eq('id', siteId).single()
+    if (!site) return { error: 'Farnosť nenájdená' }
 
     const { canAccess } = await import('@/lib/permissions')
-    if (!canAccess(parish, 'smtp')) {
+    if (!canAccess(site, 'smtp')) {
         return { error: 'Nemáte oprávnenie na SMTP nastavenia (Premium feature).' }
     }
 
@@ -446,7 +446,7 @@ export async function updateSmtpSettings(parishId: string, data: SmtpSettingsDat
     if (!result.success) return { error: 'Neplatné dáta', details: result.error.flatten() }
 
     const { error } = await supabase
-        .from('parishes')
+        .from('sites')
         .update({
             smtp_host: data.host || null,
             smtp_port: data.port || null,
@@ -456,7 +456,7 @@ export async function updateSmtpSettings(parishId: string, data: SmtpSettingsDat
             smtp_from_email: data.fromEmail || null,
             smtp_from_name: data.fromName || null,
         } as any)
-        .eq('id', parishId)
+        .eq('id', siteId)
 
     if (error) return { error: error.message }
     revalidatePath('/dashboard/settings')
@@ -488,7 +488,7 @@ export async function testSmtpConnection(data: SmtpSettingsData) {
     }
 }
 
-export async function checkAliasAvailability(alias: string, parishId: string) {
+export async function checkAliasAvailability(alias: string, siteId: string) {
     if (!alias || alias.length < 3) return { available: false, error: 'Príliš krátky názov' }
 
     const supabase = await getSupabase()
@@ -498,10 +498,10 @@ export async function checkAliasAvailability(alias: string, parishId: string) {
     }
 
     const { data, error } = await supabase
-        .from('parishes')
+        .from('sites')
         .select('id')
         .eq('subdomain', alias.toLowerCase())
-        .neq('id', parishId)
+        .neq('id', siteId)
         .single()
 
     if (error && error.code !== 'PGRST116') { // PGRST116 is not found
@@ -512,37 +512,37 @@ export async function checkAliasAvailability(alias: string, parishId: string) {
     return { available: !data }
 }
 
-export async function updateMaintenanceMode(parishId: string, data: MaintenanceData) {
+export async function updateMaintenanceMode(siteId: string, data: MaintenanceData) {
     const supabase = await getSupabase()
     const result = MaintenanceSchema.safeParse(data)
     if (!result.success) return { error: 'Neplatné dáta' }
 
     const { error } = await supabase
-        .from('parishes')
+        .from('sites')
         .update({
             maintenance_mode: data.maintenanceMode,
             maintenance_password: data.maintenancePassword || null,
         } as any)
-        .eq('id', parishId)
+        .eq('id', siteId)
 
     if (error) return { error: error.message }
     revalidatePath('/dashboard/settings')
     return { success: true }
 }
 
-export async function toggleModule(parishId: string, moduleName: string, active: boolean) {
+export async function toggleModule(siteId: string, moduleName: string, active: boolean) {
     const supabase = await createClient()
 
     // 1. Get current modules
-    const { data: parish } = await supabase
-        .from('parishes')
+    const { data: site } = await supabase
+        .from('sites')
         .select('active_modules')
-        .eq('id', parishId)
+        .eq('id', siteId)
         .single()
 
-    if (!parish) return { error: 'Farnosť nenájdená' }
+    if (!site) return { error: 'Farnosť nenájdená' }
 
-    let modules = (parish.active_modules as string[]) || []
+    let modules = (site.active_modules as string[]) || []
 
     if (active) {
         if (!modules.includes(moduleName)) {
@@ -553,9 +553,9 @@ export async function toggleModule(parishId: string, moduleName: string, active:
     }
 
     const { error } = await supabase
-        .from('parishes')
+        .from('sites')
         .update({ active_modules: modules as any })
-        .eq('id', parishId)
+        .eq('id', siteId)
 
     if (error) {
         console.error('Error toggling module:', error)

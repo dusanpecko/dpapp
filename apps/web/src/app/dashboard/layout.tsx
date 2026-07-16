@@ -23,13 +23,13 @@ export default async function DashboardLayout({
     // Načítaj profil používateľa
     const { data: profile } = await supabase
         .from('profiles')
-        .select('*, parishes(*)')
+        .select('*, sites(*)')
         .eq('id', user.id)
         .single()
 
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    const parish = (profile as any)?.parishes as { name: string, subscription_tier: string } | null
-    const subscriptionTier = parish?.subscription_tier || 'free'
+    const site = (profile as any)?.sites as { name: string, subscription_tier: string } | null
+    const subscriptionTier = site?.subscription_tier || 'free'
 
     return (
         <div className="min-h-screen bg-[var(--color-background)] flex">
@@ -37,8 +37,8 @@ export default async function DashboardLayout({
             <DashboardSidebar
                 userEmail={user.email}
                 profile={profile}
-                parishName={parish?.name}
-                parishId={(profile as any)?.parish_id}
+                siteName={site?.name}
+                siteId={(profile as any)?.site_id}
                 subscriptionTier={subscriptionTier}
             />
 

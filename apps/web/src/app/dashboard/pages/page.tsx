@@ -1,4 +1,4 @@
-import { getParishPages } from './actions'
+import { getSitePages } from './actions'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { Plus, FileText, Globe, MoreVertical, Trash2, Home as HomeIcon } from 'lucide-react'
@@ -12,7 +12,7 @@ import {
 import { formatDate } from '@/lib/utils'
 
 export default async function PagesPage() {
-    const pages = await getParishPages()
+    const pages = await getSitePages()
 
     return (
         <div className="space-y-6">

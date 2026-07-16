@@ -2,7 +2,7 @@
 -- This migration assigns all active reservation types to existing priests
 -- that don't have any service assignments yet.
 
--- For each priest, assign all active reservation types from their parish
+-- For each priest, assign all active reservation types from their site
 INSERT INTO reservation_priest_services (priest_id, type_id, room_id)
 SELECT 
     rp.id as priest_id,
@@ -11,7 +11,7 @@ SELECT
 FROM reservation_priests rp
 CROSS JOIN reservation_types rt
 WHERE 
-    rp.parish_id = rt.parish_id
+    rp.site_id = rt.site_id
     AND rp.is_active = true
     AND rt.is_active = true
     AND NOT EXISTS (

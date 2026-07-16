@@ -5,19 +5,19 @@ import { revalidatePath } from 'next/cache'
 import { uploadImage } from '@/lib/storage'
 import { getStorageLimit } from '@/lib/permissions'
 
-async function checkStorageQuota(parishId: string, fileSize: number) {
+async function checkStorageQuota(siteId: string, fileSize: number) {
     const supabase = await createClient()
 
     // 1. Získaj subscription tier
-    const { data: parish } = await supabase.from('parishes').select('subscription_tier').eq('id', parishId).single()
-    if (!parish) throw new Error('Farnosť nenájdená')
+    const { data: site } = await supabase.from('sites').select('subscription_tier').eq('id', siteId).single()
+    if (!site) throw new Error('Farnosť nenájdená')
 
     // 2. Získaj aktuálne využitie (súčet media size_bytes)
-    const { data: media } = await (supabase.from('media') as any).select('size_bytes').eq('parish_id', parishId)
+    const { data: media } = await (supabase.from('media') as any).select('size_bytes').eq('site_id', siteId)
     const currentUsage = (media as any[])?.reduce((acc, curr) => acc + (curr.size_bytes || 0), 0) || 0
 
     // 3. Získaj limit
-    const limit = getStorageLimit(parish as any)
+    const limit = getStorageLimit(site as any)
 
     if (currentUsage + fileSize > limit) {
         return {
@@ -31,7 +31,7 @@ async function checkStorageQuota(parishId: string, fileSize: number) {
     return { allowed: true }
 }
 
-export async function updateLogo(parishId: string, formData: FormData) {
+export async function updateLogo(siteId: string, formData: FormData) {
     const file = formData.get('logo') as File
 
     if (!file || file.size === 0) {
@@ -43,12 +43,12 @@ export async function updateLogo(parishId: string, formData: FormData) {
     }
 
     // Kontrola kvóty
-    const quota = await checkStorageQuota(parishId, file.size)
+    const quota = await checkStorageQuota(siteId, file.size)
     if (!quota.allowed) {
         return { error: quota.message }
     }
 
-    const folder = `parishes/${parishId}/logos`
+    const folder = `sites/${siteId}/logos`
     const result = await uploadImage(file, folder)
 
     if (!result) {
@@ -58,14 +58,14 @@ export async function updateLogo(parishId: string, formData: FormData) {
     const { url, key } = result
     const supabase = await createClient()
 
-    const { data: currentParish } = await supabase
-        .from('parishes')
+    const { data: currentSite } = await supabase
+        .from('sites')
         .select('settings')
-        .eq('id', parishId)
+        .eq('id', siteId)
         .single()
 
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    const currentSettings = ((currentParish as any)?.settings as any) || {}
+    const currentSettings = ((currentSite as any)?.settings as any) || {}
 
     const newSettings = {
         ...currentSettings,
@@ -76,9 +76,9 @@ export async function updateLogo(parishId: string, formData: FormData) {
     }
 
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    const { error } = await (supabase.from('parishes') as any)
+    const { error } = await (supabase.from('sites') as any)
         .update({ settings: newSettings })
-        .eq('id', parishId)
+        .eq('id', siteId)
 
     if (error) {
         return { error: 'Chyba v databáze: ' + error.message }
@@ -86,7 +86,7 @@ export async function updateLogo(parishId: string, formData: FormData) {
 
     // Záznam do media tabuľky pre tracking
     await (supabase.from('media') as any).insert({
-        parish_id: parishId,
+        site_id: siteId,
         name: file.name,
         file_path: key,
         url: url,
@@ -99,19 +99,19 @@ export async function updateLogo(parishId: string, formData: FormData) {
     return { success: true, url }
 }
 
-export async function uploadPriestAvatar(parishId: string, formData: FormData) {
+export async function uploadPriestAvatar(siteId: string, formData: FormData) {
     const file = formData.get('avatar') as File
 
     if (!file || file.size === 0) return { error: 'Žiadny súbor nebol vybraný' }
     if (!file.type.startsWith('image/')) return { error: 'Súbor musí byť obrázok' }
 
     // Kontrola kvóty
-    const quota = await checkStorageQuota(parishId, file.size)
+    const quota = await checkStorageQuota(siteId, file.size)
     if (!quota.allowed) {
         return { error: quota.message }
     }
 
-    const folderPath = `parishes/${parishId}/priests`
+    const folderPath = `sites/${siteId}/priests`
     const result = await uploadImage(file, folderPath)
 
     if (!result) return { error: 'Upload zlyhal' }
@@ -120,7 +120,7 @@ export async function uploadPriestAvatar(parishId: string, formData: FormData) {
     // Záznam do media tabuľky
     const supabase = await createClient()
     await (supabase.from('media') as any).insert({
-        parish_id: parishId,
+        site_id: siteId,
         name: file.name,
         file_path: key,
         url: url,

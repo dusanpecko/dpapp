@@ -1,5 +1,5 @@
 -- =====================================================
--- PAROCHIA.ONE - Databázový model
+-- DPAPP.ONE - Databázový model
 -- Migrácia 001: Core tabuľky
 -- =====================================================
 
@@ -55,7 +55,7 @@ COMMENT ON COLUMN dioceses.domain IS 'Vlastná doména diecézy pre wildcard sub
 -- FARNOSTI
 -- =====================================================
 
-CREATE TABLE parishes (
+CREATE TABLE sites (
   id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
   diocese_id UUID REFERENCES dioceses(id) ON DELETE SET NULL,
   
@@ -64,7 +64,7 @@ CREATE TABLE parishes (
   slug TEXT NOT NULL,
   
   -- Domény
-  subdomain TEXT,                 -- pre *.dcza.sk alebo *.parochia.one
+  subdomain TEXT,                 -- pre *.dcza.sk alebo *.dpapp.one
   custom_domain TEXT,             -- vlastná doména farnosti
   
   -- Kontaktné údaje
@@ -98,12 +98,12 @@ CREATE TABLE parishes (
 );
 
 -- Indexy
-CREATE INDEX idx_parishes_diocese ON parishes(diocese_id);
-CREATE INDEX idx_parishes_subdomain ON parishes(subdomain);
-CREATE INDEX idx_parishes_custom_domain ON parishes(custom_domain);
-CREATE INDEX idx_parishes_active ON parishes(is_active) WHERE is_active = true;
+CREATE INDEX idx_sites_diocese ON sites(diocese_id);
+CREATE INDEX idx_sites_subdomain ON sites(subdomain);
+CREATE INDEX idx_sites_custom_domain ON sites(custom_domain);
+CREATE INDEX idx_sites_active ON sites(is_active) WHERE is_active = true;
 
-COMMENT ON TABLE parishes IS 'Farnosti, rehoľné komunity a spoločenstvá';
+COMMENT ON TABLE sites IS 'Farnosti, rehoľné komunity a spoločenstvá';
 
 -- =====================================================
 -- PROFILY POUŽÍVATEĽOV
@@ -111,7 +111,7 @@ COMMENT ON TABLE parishes IS 'Farnosti, rehoľné komunity a spoločenstvá';
 
 CREATE TABLE profiles (
   id UUID PRIMARY KEY REFERENCES auth.users(id) ON DELETE CASCADE,
-  parish_id UUID REFERENCES parishes(id) ON DELETE SET NULL,
+  site_id UUID REFERENCES sites(id) ON DELETE SET NULL,
   
   -- Osobné údaje
   first_name TEXT,
@@ -158,7 +158,7 @@ COMMENT ON TABLE profiles IS 'Profily používateľov prepojené s auth.users';
 
 CREATE TABLE pages (
   id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
-  parish_id UUID NOT NULL REFERENCES parishes(id) ON DELETE CASCADE,
+  site_id UUID NOT NULL REFERENCES sites(id) ON DELETE CASCADE,
   
   -- Obsah
   title TEXT NOT NULL,
@@ -184,10 +184,10 @@ CREATE TABLE pages (
   created_at TIMESTAMPTZ DEFAULT NOW(),
   updated_at TIMESTAMPTZ DEFAULT NOW(),
   
-  UNIQUE(parish_id, slug)
+  UNIQUE(site_id, slug)
 );
 
-CREATE INDEX idx_pages_parish ON pages(parish_id);
+CREATE INDEX idx_pages_site ON pages(site_id);
 CREATE INDEX idx_pages_published ON pages(is_published) WHERE is_published = true;
 
 COMMENT ON TABLE pages IS 'Stránky farností (AI generované alebo manuálne)';
@@ -198,7 +198,7 @@ COMMENT ON TABLE pages IS 'Stránky farností (AI generované alebo manuálne)';
 
 CREATE TABLE posts (
   id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
-  parish_id UUID NOT NULL REFERENCES parishes(id) ON DELETE CASCADE,
+  site_id UUID NOT NULL REFERENCES sites(id) ON DELETE CASCADE,
   author_id UUID REFERENCES profiles(id) ON DELETE SET NULL,
   
   -- Obsah
@@ -226,10 +226,10 @@ CREATE TABLE posts (
   created_at TIMESTAMPTZ DEFAULT NOW(),
   updated_at TIMESTAMPTZ DEFAULT NOW(),
   
-  UNIQUE(parish_id, slug)
+  UNIQUE(site_id, slug)
 );
 
-CREATE INDEX idx_posts_parish ON posts(parish_id);
+CREATE INDEX idx_posts_site ON posts(site_id);
 CREATE INDEX idx_posts_status ON posts(status);
 CREATE INDEX idx_posts_type ON posts(type);
 CREATE INDEX idx_posts_published ON posts(published_at DESC) 
@@ -243,7 +243,7 @@ COMMENT ON TABLE posts IS 'Články, oznamy a homílie';
 
 CREATE TABLE masses (
   id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
-  parish_id UUID NOT NULL REFERENCES parishes(id) ON DELETE CASCADE,
+  site_id UUID NOT NULL REFERENCES sites(id) ON DELETE CASCADE,
   
   -- Čas
   day_of_week SMALLINT NOT NULL CHECK (day_of_week BETWEEN 0 AND 6),
@@ -269,7 +269,7 @@ CREATE TABLE masses (
   updated_at TIMESTAMPTZ DEFAULT NOW()
 );
 
-CREATE INDEX idx_masses_parish ON masses(parish_id);
+CREATE INDEX idx_masses_site ON masses(site_id);
 CREATE INDEX idx_masses_day ON masses(day_of_week, time);
 
 COMMENT ON TABLE masses IS 'Rozvrh sv. omší';
@@ -281,7 +281,7 @@ COMMENT ON COLUMN masses.day_of_week IS '0=Nedeľa, 1=Pondelok, ..., 6=Sobota';
 
 CREATE TABLE events (
   id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
-  parish_id UUID NOT NULL REFERENCES parishes(id) ON DELETE CASCADE,
+  site_id UUID NOT NULL REFERENCES sites(id) ON DELETE CASCADE,
   
   -- Obsah
   title TEXT NOT NULL,
@@ -305,7 +305,7 @@ CREATE TABLE events (
   updated_at TIMESTAMPTZ DEFAULT NOW()
 );
 
-CREATE INDEX idx_events_parish ON events(parish_id);
+CREATE INDEX idx_events_site ON events(site_id);
 CREATE INDEX idx_events_date ON events(start_at);
 
 COMMENT ON TABLE events IS 'Farské udalosti a akcie';
@@ -316,7 +316,7 @@ COMMENT ON TABLE events IS 'Farské udalosti a akcie';
 
 CREATE TABLE media (
   id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
-  parish_id UUID NOT NULL REFERENCES parishes(id) ON DELETE CASCADE,
+  site_id UUID NOT NULL REFERENCES sites(id) ON DELETE CASCADE,
   uploaded_by UUID REFERENCES profiles(id),
   
   -- Súbor
@@ -338,8 +338,8 @@ CREATE TABLE media (
   created_at TIMESTAMPTZ DEFAULT NOW()
 );
 
-CREATE INDEX idx_media_parish ON media(parish_id);
-CREATE INDEX idx_media_folder ON media(parish_id, folder);
+CREATE INDEX idx_media_site ON media(site_id);
+CREATE INDEX idx_media_folder ON media(site_id, folder);
 
 COMMENT ON TABLE media IS 'Médiá uložené v Backblaze B2';
 
@@ -359,7 +359,7 @@ $$ LANGUAGE plpgsql;
 CREATE TRIGGER update_dioceses_updated_at BEFORE UPDATE ON dioceses
   FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
 
-CREATE TRIGGER update_parishes_updated_at BEFORE UPDATE ON parishes
+CREATE TRIGGER update_sites_updated_at BEFORE UPDATE ON sites
   FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
 
 CREATE TRIGGER update_profiles_updated_at BEFORE UPDATE ON profiles

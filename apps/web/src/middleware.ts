@@ -17,15 +17,15 @@ export async function middleware(request: NextRequest) {
 
     // Clean hostname from port
     const domain = host.split(':')[0]
-    const rootDomain = process.env.NEXT_PUBLIC_ROOT_DOMAIN || 'parochia.one'
+    const rootDomain = process.env.NEXT_PUBLIC_ROOT_DOMAIN || 'dpapp.one'
 
     const mainDomains = [
         'localhost',
         rootDomain,
         `www.${rootDomain}`,
-        'parochia.local',
-        'parochia.one',
-        'api.parochia.one',
+        'dpapp.local',
+        'dpapp.one',
+        'api.dpapp.one',
     ]
 
     const isMainDomain = mainDomains.includes(domain) ||
@@ -64,20 +64,20 @@ export async function middleware(request: NextRequest) {
             }
         }
 
-        // 2. PARISH-SPECIFIC MAINTENANCE CHECK
+        // 2. SITE-SPECIFIC MAINTENANCE CHECK
         if (!isMainDomain) {
-            // Fetch maintenance settings for this parish
-            const { data: parish } = await supabase
-                .from('parishes')
+            // Fetch maintenance settings for this site
+            const { data: site } = await supabase
+                .from('sites')
                 .select('maintenance_mode, maintenance_password')
                 .or(`subdomain.eq.${domain.split('.')[0]},custom_domain.eq.${domain}`)
                 .single()
 
-            if (parish?.maintenance_mode) {
-                const requiredPassword = parish.maintenance_password || process.env.SITE_PASSWORD
+            if (site?.maintenance_mode) {
+                const requiredPassword = site.maintenance_password || process.env.SITE_PASSWORD
 
                 if (requiredPassword && authCookie !== requiredPassword) {
-                    console.log(`[Middleware] Parish maintenance mode active for ${domain}, redirecting to /password`)
+                    console.log(`[Middleware] Site maintenance mode active for ${domain}, redirecting to /password`)
                     return NextResponse.redirect(new URL('/password', request.url))
                 }
             }

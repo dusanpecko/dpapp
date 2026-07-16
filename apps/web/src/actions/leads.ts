@@ -6,7 +6,7 @@ import { redirect } from 'next/navigation'
 
 import { Tables } from '@/types/database'
 
-export type Lead = Tables<'parish_leads'>
+export type Lead = Tables<'site_leads'>
 
 export async function createLead(data: FormData | any) {
     const supabase = await createClient()
@@ -25,7 +25,7 @@ export async function createLead(data: FormData | any) {
         if (!user.user) throw new Error('Unauthorized')
 
         const { data: lead, error } = await supabase
-            .from('parish_leads')
+            .from('site_leads')
             .insert({
                 ...rawData,
                 added_by: user.user.id,
@@ -52,7 +52,7 @@ export async function updateLead(id: string, data: any) {
 
     try {
         const { error } = await supabase
-            .from('parish_leads')
+            .from('site_leads')
             .update(data)
             .eq('id', id)
 
@@ -72,7 +72,7 @@ export async function deleteLead(id: string) {
 
     try {
         const { error } = await supabase
-            .from('parish_leads')
+            .from('site_leads')
             .delete()
             .eq('id', id)
 
@@ -94,7 +94,7 @@ export async function addContact(leadId: string, data: any) {
 
         // 1. Add contact record
         const { error: contactError } = await supabase
-            .from('parish_lead_contacts')
+            .from('site_lead_contacts')
             .insert({
                 lead_id: leadId,
                 contacted_by: user.user.id,
@@ -112,7 +112,7 @@ export async function addContact(leadId: string, data: any) {
         // 2. Update lead stats using RPC or simple update
         // We update last_contacted_at directly
         const { error: leadError } = await supabase
-            .from('parish_leads' as any)
+            .from('site_leads' as any)
             .update({
                 last_contacted_at: new Date().toISOString(),
                 // Increment contacted_count? Need to read first or use helper. 

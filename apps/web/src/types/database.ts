@@ -1,8 +1,8 @@
 // Import from shared package
-import type { Database as DB, Tables, TablesInsert, TablesUpdate, Enums, Json } from '@parochia/types';
+import type { Database as DB, Tables, TablesInsert, TablesUpdate, Enums, Json } from '@dpapp/types';
 
 // Re-export core types
-export type { Json } from '@parochia/types';
+export type { Json } from '@dpapp/types';
 // Better:
 export type Database = DB;
 export type { Tables, Enums };
@@ -12,7 +12,7 @@ export type InsertTables<T extends keyof DB['public']['Tables']> = TablesInsert<
 export type UpdateTables<T extends keyof DB['public']['Tables']> = TablesUpdate<T>;
 
 // Shortcuts
-export type Parish = Tables<'parishes'>
+export type Site = Tables<'sites'>
 export type Profile = Tables<'profiles'>
 export type Page = Tables<'pages'>
 export type Post = Tables<'posts'>
@@ -22,7 +22,7 @@ export type Media = Tables<'media'>
 export type Affiliate = Tables<'affiliates'>
 export type Priest = Tables<'priests'>
 export type Sacrament = Tables<'sacraments'>
-export type ParishSchedule = Tables<'parish_schedules'>
+export type SiteSchedule = Tables<'site_schedules'>
 
 // Enums
 export type UserRole = DB['public']['Enums']['user_role']

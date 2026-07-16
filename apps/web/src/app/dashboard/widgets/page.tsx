@@ -1,7 +1,7 @@
 import { createClient } from '@/lib/supabase/server'
 import { redirect } from 'next/navigation'
 import { WidgetTab } from '@/components/dashboard/settings/WidgetTab'
-import { CreateParishOnboarding } from '@/components/dashboard/CreateParishOnboarding'
+import { CreateSiteOnboarding } from '@/components/dashboard/CreateSiteOnboarding'
 
 export default async function WidgetsPage() {
     const supabase = await createClient()
@@ -11,29 +11,29 @@ export default async function WidgetsPage() {
         redirect('/login')
     }
 
-    // Fetch parish profile
+    // Fetch site profile
     const { data: profile } = await supabase
         .from('profiles')
-        .select('parish_id')
+        .select('site_id')
         .eq('id', user.id)
         .single()
 
-    if (!(profile as any)?.parish_id) {
-        return <CreateParishOnboarding />
+    if (!(profile as any)?.site_id) {
+        return <CreateSiteOnboarding />
     }
 
-    const parishId = (profile as any).parish_id
+    const siteId = (profile as any).site_id
 
-    // Fetch parish data
-    const { data: parish } = await supabase
-        .from('parishes')
+    // Fetch site data
+    const { data: site } = await supabase
+        .from('sites')
         .select('*')
-        .eq('id', parishId)
+        .eq('id', siteId)
         .single()
 
-    if (!parish) return <div>Farnosť nenájdená</div>
+    if (!site) return <div>Farnosť nenájdená</div>
 
-    const p = parish as any
+    const p = site as any
 
     // Prepare widget data
     const widgetData = {
@@ -68,7 +68,7 @@ export default async function WidgetsPage() {
                 </p>
             </div>
 
-            <WidgetTab parishId={p.id} initialData={widgetData} />
+            <WidgetTab siteId={p.id} initialData={widgetData} />
         </div>
     )
 }

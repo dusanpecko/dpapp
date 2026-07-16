@@ -11,39 +11,39 @@ export default async function PrivacyPage() {
 
     const { data: profile } = await supabase
         .from('profiles')
-        .select('parish_id')
+        .select('site_id')
         .eq('id', user.id)
         .single()
 
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    const parishId = (profile as any)?.parish_id
+    const siteId = (profile as any)?.site_id
 
-    if (!parishId) redirect('/dashboard')
+    if (!siteId) redirect('/dashboard')
 
     // Fetch existing Privacy Policy
     // Strategy: Look for postType='page' AND slug='privacy-policy'
     const { data: existingPost } = await supabase
         .from('posts')
         .select('*')
-        .eq('parish_id', parishId)
+        .eq('site_id', siteId)
         .eq('type', 'article')
         .eq('slug', 'privacy-policy')
         .single()
 
-    // Fetch parish config for AI features
-    const { data: parish } = await supabase
-        .from('parishes')
+    // Fetch site config for AI features
+    const { data: site } = await supabase
+        .from('sites')
         .select('subscription_tier, supported_languages, language')
-        .eq('id', parishId)
+        .eq('id', siteId)
         .single()
 
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    const tier = (parish as any)?.subscription_tier || 'free'
+    const tier = (site as any)?.subscription_tier || 'free'
     const canUseAI = tier !== 'free' // Simplified check
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    const supportedLanguages = (parish as any)?.supported_languages || ['sk']
+    const supportedLanguages = (site as any)?.supported_languages || ['sk']
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    const primaryLanguage = (parish as any)?.language || 'sk'
+    const primaryLanguage = (site as any)?.language || 'sk'
 
     return (
         <div className="p-6 max-w-7xl mx-auto space-y-8">
@@ -58,7 +58,7 @@ export default async function PrivacyPage() {
             </div>
 
             <PrivacyEditor
-                parishId={parishId}
+                siteId={siteId}
                 // eslint-disable-next-line @typescript-eslint/no-explicit-any
                 postId={existingPost?.id}
                 // eslint-disable-next-line @typescript-eslint/no-explicit-any

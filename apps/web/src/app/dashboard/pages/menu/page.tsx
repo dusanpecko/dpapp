@@ -1,16 +1,16 @@
-import { getParishMenu, type MenuItem } from './actions'
+import { getSiteMenu, type MenuItem } from './actions'
 import { MenuEditor } from '@/components/dashboard/pages/MenuEditor'
 import { createClient } from '@/lib/supabase/server'
 
 export default async function MenuPage() {
-    const menuData = await getParishMenu()
+    const menuData = await getSiteMenu()
     const supabase = await createClient()
 
-    // Get current user's parish_id to pass down if needed
+    // Get current user's site_id to pass down if needed
     const { data: { user } } = await supabase.auth.getUser()
     const { data: profile } = await supabase
         .from('profiles')
-        .select('parish_id')
+        .select('site_id')
         .eq('id', user?.id || '')
         .single()
 
@@ -27,7 +27,7 @@ export default async function MenuPage() {
 
             <MenuEditor
                 initialItems={initialItems}
-                parishId={profile?.parish_id || ''}
+                siteId={profile?.site_id || ''}
             />
         </div>
     )

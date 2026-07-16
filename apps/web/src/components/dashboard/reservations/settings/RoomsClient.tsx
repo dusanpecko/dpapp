@@ -14,7 +14,7 @@ import { createRoom, updateRoom, deleteRoom } from '@/actions/reservations'
 import { Switch } from '@/components/ui/switch'
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
-export default function RoomsClient({ rooms, parishId }: { rooms: any[], parishId: string }) {
+export default function RoomsClient({ rooms, siteId }: { rooms: any[], siteId: string }) {
     const { toast } = useToast()
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     const [editingRoom, setEditingRoom] = useState<any>(null)
@@ -60,7 +60,7 @@ export default function RoomsClient({ rooms, parishId }: { rooms: any[], parishI
                 toast({ title: 'Miestnosť aktualizovaná' })
             } else {
                 const res = await createRoom({
-                    parish_id: parishId,
+                    site_id: siteId,
                     name,
                     description,
                     capacity: parseInt(capacity)

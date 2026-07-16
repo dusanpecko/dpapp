@@ -5,12 +5,12 @@ import { Clock, X, Calendar, MapPin } from 'lucide-react'
 import { useState } from 'react'
 
 interface MassTimesButtonProps {
-    parishId: string
+    siteId: string
     show: boolean
     masses?: any[] // Optional masses to show in a quick popup
 }
 
-export function MassTimesButton({ parishId, show, masses }: MassTimesButtonProps) {
+export function MassTimesButton({ siteId, show, masses }: MassTimesButtonProps) {
     const [isOpen, setIsOpen] = useState(false)
 
     if (!show) return null

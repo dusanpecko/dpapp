@@ -48,7 +48,7 @@ export default function ContactPage() {
             title: 'Adresa',
             details: (
                 <>
-                    <p className="font-semibold text-[var(--color-foreground)]">Parochia.one / lectio.one</p>
+                    <p className="font-semibold text-[var(--color-foreground)]">Dpapp.one / lectio.one</p>
                     <p className="text-[var(--color-muted)] text-sm">
                         Jána Kalinčiaka 1<br />
                         010 01 Žilina

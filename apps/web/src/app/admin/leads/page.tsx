@@ -21,7 +21,7 @@ export default async function LeadsPage(props: {
     const supabase = await createClient()
 
     let query = supabase
-        .from('parish_leads')
+        .from('site_leads')
         .select('*')
         .order('created_at', { ascending: false })
 

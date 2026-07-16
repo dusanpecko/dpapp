@@ -3,38 +3,38 @@ import { notFound } from 'next/navigation'
 import { Construction } from 'lucide-react'
 import { PublicPageRenderer } from '@/components/public/PublicPageRenderer'
 
-export default async function ParishSitePage({
+export default async function SiteSitePage({
     params
 }: {
     params: Promise<{ site: string }>
 }) {
-    const { site } = await params
+    const { site: siteParam } = await params
     const supabase = await createClient()
 
-    // 1. Resolve parish
-    const domain = site.split(':')[0]
-    const rootDomain = process.env.NEXT_PUBLIC_ROOT_DOMAIN || 'parochia.one'
+    // 1. Resolve site
+    const domain = siteParam.split(':')[0]
+    const rootDomain = process.env.NEXT_PUBLIC_ROOT_DOMAIN || 'dpapp.one'
     const isSubdomain = domain.endsWith(`.${rootDomain}`) || domain.endsWith('.localhost')
 
-    let parish = null
+    let site = null
     if (isSubdomain) {
         const subdomain = domain.split('.')[0]
         const { data } = await supabase
-            .from('parishes')
+            .from('sites')
             .select('*')
             .eq('subdomain', subdomain)
             .single()
-        parish = data
+        site = data
     } else {
         const { data } = await supabase
-            .from('parishes')
+            .from('sites')
             .select('*')
             .eq('custom_domain', domain)
             .single()
-        parish = data
+        site = data
     }
 
-    if (!parish) {
+    if (!site) {
         notFound()
     }
 
@@ -42,13 +42,13 @@ export default async function ParishSitePage({
     const { data: homepage } = await supabase
         .from('pages')
         .select('*')
-        .eq('parish_id', parish.id)
+        .eq('site_id', site.id)
         .eq('is_homepage', true)
         .eq('is_published', true)
         .single()
 
     if (homepage) {
-        return <PublicPageRenderer page={homepage as any} parish={parish as any} />
+        return <PublicPageRenderer page={homepage as any} site={site as any} />
     }
 
     return (
@@ -57,7 +57,7 @@ export default async function ParishSitePage({
                 <div className="w-16 h-16 bg-blue-50 text-[var(--color-primary)] rounded-full flex items-center justify-center mx-auto mb-6">
                     <Construction className="w-8 h-8" />
                 </div>
-                <h2 className="text-4xl font-bold tracking-tight">Vitajte na stránke farnosti {parish.name}</h2>
+                <h2 className="text-4xl font-bold tracking-tight">Vitajte na stránke farnosti {site.name}</h2>
                 <p className="text-xl text-muted-foreground">
                     Táto webstránka je momentálne vo výstavbe. Čoskoro tu nájdete všetky dôležité informácie, oznamy a program bohoslužieb.
                 </p>

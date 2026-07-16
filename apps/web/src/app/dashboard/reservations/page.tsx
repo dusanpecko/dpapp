@@ -12,9 +12,9 @@ export default async function ReservationsPage({ searchParams }: { searchParams:
 
     if (!user) return <div>Unauthorized</div>
 
-    const { data: profile } = await supabase.from('profiles').select('parish_id').eq('id', user.id).single()
+    const { data: profile } = await supabase.from('profiles').select('site_id').eq('id', user.id).single()
 
-    if (!profile?.parish_id) return <div>Parish not found</div>
+    if (!profile?.site_id) return <div>Site not found</div>
 
     const { date: dateParamValue } = await searchParams
     // Determine date range from searchParams or default to current week
@@ -24,7 +24,7 @@ export default async function ReservationsPage({ searchParams }: { searchParams:
     const startDate = format(startOfWeek(date, { weekStartsOn: 1 }), 'yyyy-MM-dd')
     const endDate = format(endOfWeek(date, { weekStartsOn: 1 }), 'yyyy-MM-dd')
 
-    const reservations = await getReservations(profile.parish_id, startDate, endDate)
+    const reservations = await getReservations(profile.site_id, startDate, endDate)
 
     return (
         <div className="space-y-6 h-full flex flex-col">

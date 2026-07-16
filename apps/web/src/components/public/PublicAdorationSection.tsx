@@ -7,7 +7,7 @@ import { AdorationRegisterModal } from './AdorationRegisterModal'
 import { cn } from '@/lib/utils'
 
 interface PublicAdorationSectionProps {
-    parishId: string
+    siteId: string
     title?: string
     description?: string
     slots: AdorationSlot[]
@@ -15,7 +15,7 @@ interface PublicAdorationSectionProps {
     background?: string
 }
 
-export function PublicAdorationSection({ parishId, title, description, slots, theme, background }: PublicAdorationSectionProps) {
+export function PublicAdorationSection({ siteId, title, description, slots, theme, background }: PublicAdorationSectionProps) {
     const [selectedSlot, setSelectedSlot] = useState<AdorationSlot | null>(null)
 
     return (
@@ -67,7 +67,7 @@ export function PublicAdorationSection({ parishId, title, description, slots, th
                 isOpen={!!selectedSlot}
                 onClose={() => setSelectedSlot(null)}
                 slot={selectedSlot}
-                parishId={parishId}
+                siteId={siteId}
                 theme={theme}
             />
         </section>

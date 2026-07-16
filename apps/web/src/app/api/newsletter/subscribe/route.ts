@@ -5,9 +5,9 @@ import { NextResponse } from 'next/server'
 export async function POST(req: Request) {
     try {
         const body = await req.json()
-        const { email, name, parishId } = body
+        const { email, name, siteId } = body
 
-        if (!email || !parishId) {
+        if (!email || !siteId) {
             return NextResponse.json({ error: 'Chýbajú povinné údaje' }, { status: 400 })
         }
 
@@ -19,7 +19,7 @@ export async function POST(req: Request) {
 
         // Use the shared server action logic
         // We pass the "server action" function but call it directly here
-        const result = await createSubscriber(parishId, email, name)
+        const result = await createSubscriber(siteId, email, name)
 
         if (result.error) {
             return NextResponse.json({ error: result.error }, { status: 500 })

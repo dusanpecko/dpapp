@@ -17,7 +17,7 @@ import { Lock } from 'lucide-react'
 import Link from 'next/link'
 
 interface SmtpTabProps {
-    parishId: string
+    siteId: string
     initialData: {
         host: string
         port: number
@@ -30,7 +30,7 @@ interface SmtpTabProps {
     subscriptionTier: string
 }
 
-export function SmtpTab({ parishId, initialData, subscriptionTier }: SmtpTabProps) {
+export function SmtpTab({ siteId, initialData, subscriptionTier }: SmtpTabProps) {
     const isLocked = !canAccess({ subscription_tier: subscriptionTier }, 'smtp')
 
     const [loading, setLoading] = useState(false)
@@ -106,7 +106,7 @@ export function SmtpTab({ parishId, initialData, subscriptionTier }: SmtpTabProp
                 port: Number(data.port) // Ensure number
             }
 
-            const result = await updateSmtpSettings(parishId, formData)
+            const result = await updateSmtpSettings(siteId, formData)
             if (result.error) {
                 toast.error('Chyba', {
                     description: result.error,

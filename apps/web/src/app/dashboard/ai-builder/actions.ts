@@ -5,7 +5,7 @@ import { createClient } from '@/lib/supabase/server'
 import { verifyPremiumAccess, deductAICredits } from '@/actions/gatekeeper'
 import { INPUT_TOKEN_COST, OUTPUT_TOKEN_COST } from '@/lib/config/ai'
 
-export async function getParishContext() {
+export async function getSiteContext() {
     const supabase = await createClient()
     const { data: { user } } = await supabase.auth.getUser()
 
@@ -13,20 +13,20 @@ export async function getParishContext() {
 
     const { data: profile } = await supabase
         .from('profiles')
-        .select('parish_id')
+        .select('site_id')
         .eq('id', user.id)
         .single()
 
-    if (!profile?.parish_id) return null
+    if (!profile?.site_id) return null
 
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    const { data: parish } = await supabase
-        .from('parishes')
+    const { data: site } = await supabase
+        .from('sites')
         .select('name, settings, subscription_tier')
-        .eq('id', profile.parish_id)
+        .eq('id', profile.site_id)
         .single()
 
-    return parish as { name: string, settings: any, subscription_tier: string }
+    return site as { name: string, settings: any, subscription_tier: string }
 }
 
 export interface GenerationInput {
@@ -54,7 +54,7 @@ export interface GeneratedWebsite {
 
 export async function generateWebsiteContent(input: GenerationInput): Promise<GeneratedWebsite | { error: string }> {
     const supabase = await createClient()
-    const { authorized, error: authError, parishId } = await verifyPremiumAccess(supabase)
+    const { authorized, error: authError, siteId } = await verifyPremiumAccess(supabase)
     if (!authorized) return { error: authError || 'Unauthorized' }
 
     try {
@@ -112,10 +112,10 @@ export async function generateWebsiteContent(input: GenerationInput): Promise<Ge
 
         // Deduct credits if usage is available
         const usage = (response as any).usageMetadata
-        if (usage && parishId) {
+        if (usage && siteId) {
             const cost = (usage.promptTokenCount * INPUT_TOKEN_COST) + (usage.candidatesTokenCount * OUTPUT_TOKEN_COST)
-            console.log(`[AI Builder] Deducting ${cost} credits for parish ${parishId}`)
-            await deductAICredits(supabase, parishId, cost)
+            console.log(`[AI Builder] Deducting ${cost} credits for site ${siteId}`)
+            await deductAICredits(supabase, siteId, cost)
         }
 
         return data

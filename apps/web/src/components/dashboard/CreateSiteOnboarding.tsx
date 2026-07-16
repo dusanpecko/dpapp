@@ -5,9 +5,9 @@ import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle }
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Button } from '@/components/ui/button'
-import { createParish } from '@/app/dashboard/actions'
+import { createSite } from '@/app/dashboard/actions'
 
-export function CreateParishOnboarding() {
+export function CreateSiteOnboarding() {
     const [isLoading, setIsLoading] = useState(false)
     const [error, setError] = useState<string | null>(null)
 
@@ -17,7 +17,7 @@ export function CreateParishOnboarding() {
         setError(null)
 
         const formData = new FormData(e.currentTarget)
-        const res = await createParish(formData)
+        const res = await createSite(formData)
 
         if (res?.error) {
             setError(res.error)
@@ -35,7 +35,7 @@ export function CreateParishOnboarding() {
                     <div className="mb-4 mx-auto w-16 h-16 bg-[var(--color-primary)]/10 rounded-full flex items-center justify-center text-3xl">
                         ⛪
                     </div>
-                    <CardTitle className="text-2xl">Vitajte v Parochia.one!</CardTitle>
+                    <CardTitle className="text-2xl">Vitajte v Dpapp.one!</CardTitle>
                     <CardDescription>
                         Začnite tým, že vytvoríte profil pre vašu farnosť.
                     </CardDescription>

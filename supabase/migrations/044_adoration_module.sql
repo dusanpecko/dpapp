@@ -1,5 +1,5 @@
 -- =====================================================
--- PAROCHIA.ONE - Perpetual Adoration Module
+-- DPAPP.ONE - Perpetual Adoration Module
 -- Migrácia 044: Databázová schéma pre adorácie
 -- =====================================================
 
@@ -15,7 +15,7 @@ $$;
 -- 2. Tabuľka pre časové sloty adorácie
 CREATE TABLE IF NOT EXISTS adoration_slots (
     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-    parish_id UUID NOT NULL REFERENCES parishes(id) ON DELETE CASCADE,
+    site_id UUID NOT NULL REFERENCES sites(id) ON DELETE CASCADE,
     day_of_week SMALLINT NOT NULL CHECK (day_of_week BETWEEN 0 AND 6), -- 0=Nedeľa, 1=Pondelok, ...
     hour SMALLINT NOT NULL CHECK (hour BETWEEN 0 AND 23),
     is_active BOOLEAN NOT NULL DEFAULT true,
@@ -25,13 +25,13 @@ CREATE TABLE IF NOT EXISTS adoration_slots (
     updated_at TIMESTAMPTZ NOT NULL DEFAULT now(),
     
     -- Unikátny kľúč: jedna farnosť nemôže mať dva sloty pre rovnakú hodinu v rovnaký deň
-    UNIQUE(parish_id, day_of_week, hour)
+    UNIQUE(site_id, day_of_week, hour)
 );
 
 -- 3. Tabuľka pre registrácie na adoráciu
 CREATE TABLE IF NOT EXISTS adoration_registrations (
     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-    parish_id UUID NOT NULL REFERENCES parishes(id) ON DELETE CASCADE,
+    site_id UUID NOT NULL REFERENCES sites(id) ON DELETE CASCADE,
     slot_id UUID NOT NULL REFERENCES adoration_slots(id) ON DELETE CASCADE,
     full_name TEXT NOT NULL,
     email TEXT,
@@ -52,26 +52,26 @@ CREATE POLICY "Adoration slots are viewable by everyone"
 ON adoration_slots FOR SELECT
 USING (is_active = true);
 
-CREATE POLICY "Adoration slots are manageable by parish admins"
+CREATE POLICY "Adoration slots are manageable by site admins"
 ON adoration_slots FOR ALL
-USING (belongs_to_parish(parish_id));
+USING (belongs_to_site(site_id));
 
 -- 6. RLS Policies pre adoration_registrations
-CREATE POLICY "Adoration registrations are viewable by parish admins"
+CREATE POLICY "Adoration registrations are viewable by site admins"
 ON adoration_registrations FOR SELECT
-USING (belongs_to_parish(parish_id));
+USING (belongs_to_site(site_id));
 
 CREATE POLICY "Everyone can register for adoration"
 ON adoration_registrations FOR INSERT
 WITH CHECK (true);
 
-CREATE POLICY "Parish admins can manage registrations"
+CREATE POLICY "Site admins can manage registrations"
 ON adoration_registrations FOR ALL
-USING (belongs_to_parish(parish_id));
+USING (belongs_to_site(site_id));
 
 -- 7. Indexy pre výkon
-CREATE INDEX idx_adoration_slots_parish ON adoration_slots(parish_id);
-CREATE INDEX idx_adoration_registrations_parish ON adoration_registrations(parish_id);
+CREATE INDEX idx_adoration_slots_site ON adoration_slots(site_id);
+CREATE INDEX idx_adoration_registrations_site ON adoration_registrations(site_id);
 CREATE INDEX idx_adoration_registrations_slot ON adoration_registrations(slot_id);
 
 -- 8. Trigger pre updated_at

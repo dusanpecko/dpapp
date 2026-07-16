@@ -17,34 +17,34 @@ export async function generateImage(prompt: string, style?: string) {
             return { error: 'Neprihlásený používateľ' }
         }
 
-        // 1. Get Profile to find parish_id
+        // 1. Get Profile to find site_id
         const { data: profile } = await supabase
             .from('profiles')
-            .select('parish_id')
+            .select('site_id')
             .eq('id', user.id)
             .single()
 
         // eslint-disable-next-line @typescript-eslint/no-explicit-any
         const userProfile = profile as any
 
-        if (!userProfile?.parish_id) {
+        if (!userProfile?.site_id) {
             return { error: 'Profil nie je priradený k žiadnej farnosti' }
         }
 
-        // 2. Get Parish Data
-        const { data: parish, error: parishError } = await supabase
-            .from('parishes')
+        // 2. Get Site Data
+        const { data: site, error: siteError } = await supabase
+            .from('sites')
             .select('id, subscription_tier, ai_credits')
-            .eq('id', userProfile.parish_id)
+            .eq('id', userProfile.site_id)
             .single()
 
-        if (parishError || !parish) {
-            console.error('AI Image: Parish not found or DB error', parishError)
+        if (siteError || !site) {
+            console.error('AI Image: Site not found or DB error', siteError)
             return { error: 'Farnosť nenájdená' }
         }
 
         // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        const p = parish as any
+        const p = site as any
         const tier = (p.subscription_tier as SubscriptionTier) || SUBSCRIPTION_TIERS.FREE
 
         // 3. Check Permissions
@@ -100,7 +100,7 @@ export async function generateImage(prompt: string, style?: string) {
         const buffer = Buffer.from(arrayBuffer)
 
         // Save to 'generated' folder
-        const uploadResult = await uploadBuffer(buffer, 'image/png', `parishes/${p.id}/generated`)
+        const uploadResult = await uploadBuffer(buffer, 'image/png', `sites/${p.id}/generated`)
 
         if (!uploadResult) {
             throw new Error('Failed to upload image to permanent storage')
@@ -110,7 +110,7 @@ export async function generateImage(prompt: string, style?: string) {
 
         // 6b. Insert into Media Library (so it shows in Gallery)
         const { error: dbError } = await (supabase.from('media') as any).insert({
-            parish_id: p.id,
+            site_id: p.id,
             name: `AI ${prompt.substring(0, 20)}...`,
             file_path: key,
             url: permanentUrl,
@@ -127,7 +127,7 @@ export async function generateImage(prompt: string, style?: string) {
 
         // 7. Deduct Credits
         const { error: updateError } = await (supabase as any).rpc('decrement_ai_credits', {
-            parish_id: p.id,
+            site_id: p.id,
             amount: IMAGE_COST
         })
 
@@ -137,7 +137,7 @@ export async function generateImage(prompt: string, style?: string) {
 
         // 8. Increment Storage Used (AI images take space too)
         const { error: storageError } = await (supabase as any).rpc('increment_storage_used', {
-            parish_id: p.id,
+            site_id: p.id,
             amount: buffer.length
         })
 

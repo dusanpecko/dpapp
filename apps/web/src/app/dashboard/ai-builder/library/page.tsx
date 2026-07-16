@@ -11,11 +11,11 @@ export default async function AILibraryPage() {
 
     const { data: profile } = await supabase
         .from('profiles')
-        .select('parish_id, parish:parishes(subscription_tier)')
+        .select('site_id, site:sites(subscription_tier)')
         .eq('id', user.id)
         .single()
 
-    if (!profile?.parish_id) {
+    if (!profile?.site_id) {
         return (
             <div className="p-8 text-center">
                 <h1 className="text-2xl font-bold mb-2">Farnosť nebola nájdená</h1>
@@ -24,7 +24,7 @@ export default async function AILibraryPage() {
         )
     }
 
-    const files = await getLibraryFiles(profile.parish_id)
+    const files = await getLibraryFiles(profile.site_id)
 
     return (
         <div className="space-y-6">
@@ -36,9 +36,9 @@ export default async function AILibraryPage() {
             </div>
 
             <AIKnowledgeBase
-                parishId={profile.parish_id}
+                siteId={profile.site_id}
                 initialFiles={files}
-                subscriptionTier={(profile.parish as any)?.subscription_tier || 'free'}
+                subscriptionTier={(profile.site as any)?.subscription_tier || 'free'}
             />
         </div>
     )

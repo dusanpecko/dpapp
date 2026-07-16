@@ -1,5 +1,5 @@
 -- =====================================================
--- PAROCHIA.ONE - Fix has_role for Superadmin
+-- DPAPP.ONE - Fix has_role for Superadmin
 -- Migrácia 029: Pridanie superadmina do hierarchie rolí
 -- =====================================================
 

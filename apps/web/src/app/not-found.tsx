@@ -41,11 +41,11 @@ export default function NotFound() {
 
                 <div className="pt-8 flex justify-center items-center gap-2 text-sm text-muted-foreground">
                     <Search className="w-4 h-4" />
-                    <span>Skontrolujte preklepy v adrese (napr. zilina.parochia.one)</span>
+                    <span>Skontrolujte preklepy v adrese (napr. zilina.dpapp.one)</span>
                 </div>
 
                 <p className="text-xs text-muted-foreground/60 pt-12">
-                    &copy; {new Date().getFullYear()} Parochia.one • Moderná platforma pre farnosti
+                    &copy; {new Date().getFullYear()} Dpapp.one • Moderná platforma pre farnosti
                 </p>
             </div>
         </div>

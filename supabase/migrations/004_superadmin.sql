@@ -1,5 +1,5 @@
 -- =====================================================
--- PAROCHIA.ONE - Super Admin Role
+-- DPAPP.ONE - Super Admin Role
 -- Migrácia 004: Super Admin
 -- =====================================================
 
@@ -24,13 +24,13 @@ $$ LANGUAGE SQL SECURITY DEFINER STABLE;
 -- alebo môžeme pridať RLS policies pre každú tabuľku:
 -- "Superadmin can view all rows"
 
--- Príklad pre parishes (aby videl vsetky v zozname)
-CREATE POLICY "Superadmin can view all parishes"
-  ON parishes FOR SELECT
+-- Príklad pre sites (aby videl vsetky v zozname)
+CREATE POLICY "Superadmin can view all sites"
+  ON sites FOR SELECT
   USING (is_superadmin());
 
-CREATE POLICY "Superadmin can update all parishes"
-  ON parishes FOR UPDATE
+CREATE POLICY "Superadmin can update all sites"
+  ON sites FOR UPDATE
   USING (is_superadmin());
 
 -- Pre profiles

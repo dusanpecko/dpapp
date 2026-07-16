@@ -30,13 +30,13 @@ import { Badge } from '@/components/ui/badge'
 import type { Event, Post, Page } from '@/types/database'
 
 interface EventEditorProps {
-    parishId: string
+    siteId: string
     eventId?: string
     initialData?: Partial<Event>
 }
 
 export function EventEditor({
-    parishId,
+    siteId,
     eventId,
     initialData
 }: EventEditorProps) {
@@ -87,7 +87,7 @@ export function EventEditor({
                 const { data } = await supabase
                     .from('posts')
                     .select('id, title')
-                    .eq('parish_id', parishId)
+                    .eq('site_id', siteId)
                     .eq('type', 'news')
                     .order('created_at', { ascending: false })
                 setArticles(data as Post[] || [])
@@ -95,7 +95,7 @@ export function EventEditor({
                 const { data } = await supabase
                     .from('pages')
                     .select('id, title')
-                    .eq('parish_id', parishId)
+                    .eq('site_id', siteId)
                     .order('title', { ascending: true })
                 setPages(data as Page[] || [])
             }
@@ -104,7 +104,7 @@ export function EventEditor({
         } finally {
             setFetchingContent(false)
         }
-    }, [linkType, parishId])
+    }, [linkType, siteId])
 
     useEffect(() => {
         if (linkType === 'article' || linkType === 'component') {
@@ -115,7 +115,7 @@ export function EventEditor({
     const handleUpload = async (file: File) => {
         const formData = new FormData()
         formData.append('file', file)
-        formData.append('parishId', parishId)
+        formData.append('siteId', siteId)
         const result = await uploadFile(formData)
         return {
             url: result.url,
@@ -134,7 +134,7 @@ export function EventEditor({
             const supabase = createClient()
 
             const payload = {
-                parish_id: parishId,
+                site_id: siteId,
                 title,
                 description,
                 location,

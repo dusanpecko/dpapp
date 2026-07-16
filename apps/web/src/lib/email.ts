@@ -1,14 +1,14 @@
 import { createClient } from '@/lib/supabase/server'
 import nodemailer from 'nodemailer'
 
-export async function sendParishEmail({
-    parishId,
+export async function sendSiteEmail({
+    siteId,
     to,
     subject,
     html,
     text
 }: {
-    parishId: string;
+    siteId: string;
     to: string;
     subject: string;
     html: string;
@@ -16,39 +16,39 @@ export async function sendParishEmail({
 }) {
     const supabase = await createClient()
 
-    // 1. Fetch Parish SMTP Settings
-    const { data: parish, error } = await supabase
-        .from('parishes')
+    // 1. Fetch Site SMTP Settings
+    const { data: site, error } = await supabase
+        .from('sites')
         .select('smtp_host, smtp_port, smtp_user, smtp_password, smtp_secure, smtp_from_email, smtp_from_name, email, name')
-        .eq('id', parishId)
+        .eq('id', siteId)
         .single()
 
-    if (error || !parish) {
-        console.error('Error fetching parish settings for email:', error)
+    if (error || !site) {
+        console.error('Error fetching site settings for email:', error)
         return { error: 'Nepodarilo sa načítať nastavenia farnosti' }
     }
 
     // 2. Check if SMTP is configured
-    if (!parish.smtp_host || !parish.smtp_port || !parish.smtp_user || !parish.smtp_password) {
-        console.warn(`SMTP not configured for parish ${parishId}. Email not sent to ${to}.`)
+    if (!site.smtp_host || !site.smtp_port || !site.smtp_user || !site.smtp_password) {
+        console.warn(`SMTP not configured for site ${siteId}. Email not sent to ${to}.`)
         return { error: 'SMTP nie je nakonfigurované' }
     }
 
     try {
         // eslint-disable-next-line @typescript-eslint/no-explicit-any
         const transporter = nodemailer.createTransport({
-            host: parish.smtp_host,
-            port: parish.smtp_port,
-            secure: parish.smtp_secure, // true for 465, false for other ports
+            host: site.smtp_host,
+            port: site.smtp_port,
+            secure: site.smtp_secure, // true for 465, false for other ports
             auth: {
-                user: parish.smtp_user,
-                pass: parish.smtp_password,
+                user: site.smtp_user,
+                pass: site.smtp_password,
             },
         } as any)
 
         // 3. Send Email
-        const fromEmail = parish.smtp_from_email || parish.email
-        const fromName = parish.smtp_from_name || parish.name
+        const fromEmail = site.smtp_from_email || site.email
+        const fromName = site.smtp_from_name || site.name
 
         await transporter.sendMail({
             from: `"${fromName}" <${fromEmail}>`,

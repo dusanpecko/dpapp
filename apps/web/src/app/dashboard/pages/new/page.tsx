@@ -16,31 +16,31 @@ export default function NewPage() {
     const [title, setTitle] = useState('')
     const [slug, setSlug] = useState('')
     const [isLoading, setIsLoading] = useState(false)
-    const [parishId, setParishId] = useState<string | null>(null)
+    const [siteId, setSiteId] = useState<string | null>(null)
     const router = useRouter()
     const supabase = createClient()
 
     useEffect(() => {
-        const getParish = async () => {
+        const getSite = async () => {
             const { data: { user } } = await supabase.auth.getUser()
             if (user) {
                 const { data: profile } = await supabase
                     .from('profiles')
-                    .select('parish_id')
+                    .select('site_id')
                     .eq('id', user.id)
                     .single()
-                setParishId(profile?.parish_id || null)
+                setSiteId(profile?.site_id || null)
             }
         }
-        getParish()
+        getSite()
     }, [supabase])
 
     const onSubmit = async (e: React.FormEvent) => {
         e.preventDefault()
-        if (!parishId) return
+        if (!siteId) return
 
         setIsLoading(true)
-        const res = await createPage({ title, slug, parish_id: parishId })
+        const res = await createPage({ title, slug, site_id: siteId })
         if (res.error) {
             toast.error('Chyba pri vytváraní stránky: ' + res.error)
             setIsLoading(false)
@@ -108,7 +108,7 @@ export default function NewPage() {
                                 />
                             </div>
                             <p className="text-[10px] text-muted-foreground">
-                                Adresa vašej stránky bude: vasafarnost.parochia.one/{slug || '...'}
+                                Adresa vašej stránky bude: vasafarnost.dpapp.one/{slug || '...'}
                             </p>
                         </div>
                     </CardContent>
@@ -116,7 +116,7 @@ export default function NewPage() {
                         <Button variant="ghost" asChild disabled={isLoading}>
                             <Link href="/dashboard/pages">Zrušiť</Link>
                         </Button>
-                        <Button type="submit" disabled={isLoading || !parishId} className="bg-[var(--color-primary)] hover:bg-[var(--color-primary-dark)]">
+                        <Button type="submit" disabled={isLoading || !siteId} className="bg-[var(--color-primary)] hover:bg-[var(--color-primary-dark)]">
                             {isLoading ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : 'Vytvoriť a upraviť'}
                         </Button>
                     </CardFooter>

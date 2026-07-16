@@ -32,18 +32,18 @@ const montserrat = Montserrat({
 
 export const metadata: Metadata = {
   title: {
-    default: "Parochia.one - Moderná platforma pre farnosti",
-    template: "%s | Parochia.one",
+    default: "Dpapp.one - Moderná platforma pre farnosti",
+    template: "%s | Dpapp.one",
   },
   description: "Vytvorte profesionálnu webstránku pre vašu farnosť pomocou AI za pár minút. Aktuality, sv. omše, udalosti a viac.",
-  keywords: ["farnosť", "kostol", "katolícky", "webstránka", "omše", "parish", "church"],
-  authors: [{ name: "Parochia.one Team" }],
+  keywords: ["farnosť", "kostol", "katolícky", "webstránka", "omše", "site", "church"],
+  authors: [{ name: "Dpapp.one Team" }],
   openGraph: {
-    title: "Parochia.one - Moderná platforma pre farnosti",
+    title: "Dpapp.one - Moderná platforma pre farnosti",
     description: "Vytvorte profesionálnu webstránku pre vašu farnosť pomocou AI za pár minút.",
     type: "website",
     locale: "sk_SK",
-    siteName: "Parochia.one",
+    siteName: "Dpapp.one",
   },
 };
 

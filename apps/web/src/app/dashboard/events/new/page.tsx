@@ -15,12 +15,12 @@ export default async function NewEventPage({
 
     const { data: profile } = await supabase
         .from('profiles')
-        .select('parish_id')
+        .select('site_id')
         .eq('id', user.id)
         .single()
 
-    const parishId = (profile as { parish_id: string })?.parish_id
-    if (!parishId) redirect('/dashboard')
+    const siteId = (profile as { site_id: string })?.site_id
+    if (!siteId) redirect('/dashboard')
 
     let initialData = undefined
     if (duplicate) {
@@ -28,7 +28,7 @@ export default async function NewEventPage({
             .from('events')
             .select('*')
             .eq('id', duplicate)
-            .eq('parish_id', parishId)
+            .eq('site_id', siteId)
             .single()
 
         if (eventToDuplicate) {
@@ -43,7 +43,7 @@ export default async function NewEventPage({
     return (
         <div className="p-6">
             <EventEditor
-                parishId={parishId}
+                siteId={siteId}
                 initialData={initialData}
             />
         </div>

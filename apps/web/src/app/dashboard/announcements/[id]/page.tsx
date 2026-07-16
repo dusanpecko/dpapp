@@ -3,7 +3,7 @@ import { redirect, notFound } from 'next/navigation'
 import { PostEditor } from '@/components/dashboard/posts/PostEditor'
 import { TIER_CONFIG } from '@/lib/config/subscriptions'
 
-import type { Post, Parish } from '@/types/database'
+import type { Post, Site } from '@/types/database'
 
 export default async function EditAnnouncementPage({ params }: { params: Promise<{ id: string }> }) {
     const { id } = await params
@@ -14,22 +14,22 @@ export default async function EditAnnouncementPage({ params }: { params: Promise
 
     const { data: rawProfile } = await supabase
         .from('profiles')
-        .select('parish_id')
+        .select('site_id')
         .eq('id', user.id)
         .single()
 
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     const profile = rawProfile as any
-    const parishId = profile?.parish_id
+    const siteId = profile?.site_id
 
-    if (!parishId) redirect('/dashboard')
+    if (!siteId) redirect('/dashboard')
 
     // Fetch existing post
     const { data: rawPost, error } = await supabase
         .from('posts')
         .select('*')
         .eq('id', id)
-        .eq('parish_id', parishId)
+        .eq('site_id', siteId)
         .single()
 
     if (error || !rawPost) {
@@ -39,21 +39,21 @@ export default async function EditAnnouncementPage({ params }: { params: Promise
     const post = rawPost as Post
 
     // Fetch config
-    const { data: rawParish } = await supabase
-        .from('parishes')
+    const { data: rawSite } = await supabase
+        .from('sites')
         .select('subscription_tier, supported_languages, language')
-        .eq('id', parishId)
+        .eq('id', siteId)
         .single()
 
-    const parish = rawParish as Parish | null
+    const site = rawSite as Site | null
 
-    const tier = parish?.subscription_tier || 'free'
+    const tier = site?.subscription_tier || 'free'
     const canUseAI = TIER_CONFIG[tier as keyof typeof TIER_CONFIG]?.features?.aiBuilder ?? false
 
 
     return (
         <PostEditor
-            parishId={parishId}
+            siteId={siteId}
             postType="announcement"
 
             // Post Data
@@ -76,9 +76,9 @@ export default async function EditAnnouncementPage({ params }: { params: Promise
 
             canUseAI={canUseAI}
             // eslint-disable-next-line @typescript-eslint/no-explicit-any
-            supportedLanguages={(parish as any)?.supported_languages || ['sk']}
+            supportedLanguages={(site as any)?.supported_languages || ['sk']}
             // eslint-disable-next-line @typescript-eslint/no-explicit-any
-            primaryLanguage={parish?.language || 'sk'}
+            primaryLanguage={site?.language || 'sk'}
         />
     )
 }

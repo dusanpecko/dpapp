@@ -46,8 +46,8 @@ interface PageData {
 }
 
 interface PageEditorProps {
-    parishId: string
-    parishSubscription?: string
+    siteId: string
+    siteSubscription?: string
     initialData: PageData
     pages?: { title: string; slug: string }[]
     reservationTypes?: { id: string; name: string }[]
@@ -55,12 +55,12 @@ interface PageEditorProps {
     reservationRooms?: { id: string; name: string }[]
 }
 
-export function PageEditor({ parishId, parishSubscription = 'free', initialData, pages = [], reservationTypes = [], reservationPriests = [], reservationRooms = [] }: PageEditorProps) {
+export function PageEditor({ siteId, siteSubscription = 'free', initialData, pages = [], reservationTypes = [], reservationPriests = [], reservationRooms = [] }: PageEditorProps) {
     const [data, setData] = useState<PageData>(initialData)
     const [isSaving, setIsSaving] = useState(false)
     const [editingSectionId, setEditingSectionId] = useState<string | null>(null)
 
-    const canUseAI = TIER_CONFIG[parishSubscription as keyof typeof TIER_CONFIG]?.features?.aiBuilder ?? false
+    const canUseAI = TIER_CONFIG[siteSubscription as keyof typeof TIER_CONFIG]?.features?.aiBuilder ?? false
 
     const getDefaults = (type: string) => {
         switch (type) {
@@ -480,11 +480,11 @@ export function PageEditor({ parishId, parishSubscription = 'free', initialData,
                                                                             ))}
                                                                             <div className="aspect-square">
                                                                                 <ImageUpload
-                                                                                    parishId={parishId}
+                                                                                    siteId={siteId}
                                                                                     onUpload={async (file) => {
                                                                                         const formData = new FormData()
                                                                                         formData.append('file', file)
-                                                                                        formData.append('parishId', parishId)
+                                                                                        formData.append('siteId', siteId)
                                                                                         const res = await uploadFile(formData)
                                                                                         return { url: res.url, error: res.error }
                                                                                     }}
@@ -527,11 +527,11 @@ export function PageEditor({ parishId, parishSubscription = 'free', initialData,
                                                                         <Label className="text-[10px] font-bold text-[var(--color-primary)] uppercase tracking-wider">Obrázok sekcie</Label>
                                                                         <ImageUpload
                                                                             value={value as string}
-                                                                            parishId={parishId}
+                                                                            siteId={siteId}
                                                                             onUpload={async (file) => {
                                                                                 const formData = new FormData()
                                                                                 formData.append('file', file)
-                                                                                formData.append('parishId', parishId)
+                                                                                formData.append('siteId', siteId)
                                                                                 const res = await uploadFile(formData)
                                                                                 return { url: res.url, error: res.error }
                                                                             }}
@@ -684,13 +684,13 @@ export function PageEditor({ parishId, parishSubscription = 'free', initialData,
                                                                         <ImageUpload
                                                                             label={label}
                                                                             value={value as string}
-                                                                            parishId={parishId}
+                                                                            siteId={siteId}
                                                                             canUseAI={canUseAI}
                                                                             aspectRatio={key.includes('background') ? 16 / 9 : 1}
                                                                             onUpload={async (file) => {
                                                                                 const formData = new FormData()
                                                                                 formData.append('file', file)
-                                                                                formData.append('parishId', parishId)
+                                                                                formData.append('siteId', siteId)
                                                                                 const res = await uploadFile(formData)
                                                                                 return { url: res.url, error: res.error }
                                                                             }}
@@ -937,7 +937,7 @@ export function PageEditor({ parishId, parishSubscription = 'free', initialData,
                             {Object.values(SECTIONS_CONFIG)
                                 .filter(config => {
                                     if (config.id === 'newsletter_form') {
-                                        return TIER_CONFIG[parishSubscription as keyof typeof TIER_CONFIG]?.features?.newsletter ?? false
+                                        return TIER_CONFIG[siteSubscription as keyof typeof TIER_CONFIG]?.features?.newsletter ?? false
                                     }
                                     return true
                                 })

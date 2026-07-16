@@ -16,7 +16,7 @@ export default function PublicLayout({
                     <div className="flex justify-between items-center h-16">
                         <Link href="/" className="flex items-center gap-2">
                             <span className="text-2xl">⛪</span>
-                            <span className="font-bold text-xl">Parochia.one</span>
+                            <span className="font-bold text-xl">Dpapp.one</span>
                         </Link>
                         <nav className="hidden md:flex items-center gap-6">
                             <Link href="/#features" className="text-[var(--color-muted)] hover:text-[var(--color-foreground)] transition">

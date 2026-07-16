@@ -4,10 +4,10 @@ const nextConfig: NextConfig = {
   experimental: {
     serverActions: {
       bodySizeLimit: '50mb',
-      allowedOrigins: ['parochia.local:3000', '*.parochia.local:3000', 'localhost:3000'],
+      allowedOrigins: ['dpapp.local:3000', '*.dpapp.local:3000', 'localhost:3000'],
     },
   },
-  transpilePackages: ['@parochia/types', '@parochia/config', '@parochia/db'],
+  transpilePackages: ['@dpapp/types', '@dpapp/config', '@dpapp/db'],
   images: {
     remotePatterns: [
       {

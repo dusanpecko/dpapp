@@ -3,23 +3,23 @@
 import { createClient } from '@/lib/supabase/server'
 import { revalidatePath } from 'next/cache'
 
-export async function deleteEvent(id: string, parishId: string) {
-    if (!id || !parishId) return { error: 'Missing ID or Parish ID' }
+export async function deleteEvent(id: string, siteId: string) {
+    if (!id || !siteId) return { error: 'Missing ID or Site ID' }
 
     try {
         const supabase = await createClient()
 
-        // Ensure user belongs to the parish
+        // Ensure user belongs to the site
         const { data: { user } } = await supabase.auth.getUser()
         if (!user) return { error: 'Unauthorized' }
 
         const { data: profile } = await supabase
             .from('profiles')
-            .select('parish_id')
+            .select('site_id')
             .eq('id', user.id)
             .single()
 
-        if (!profile || (profile as { parish_id: string }).parish_id !== parishId) {
+        if (!profile || (profile as { site_id: string }).site_id !== siteId) {
             return { error: 'Forbidden' }
         }
 
@@ -27,7 +27,7 @@ export async function deleteEvent(id: string, parishId: string) {
             .from('events')
             .delete()
             .eq('id', id)
-            .eq('parish_id', parishId)
+            .eq('site_id', siteId)
 
         if (error) throw error
 

@@ -15,12 +15,12 @@ interface Affiliate {
 }
 
 interface StructureTabProps {
-    parishId: string
+    siteId: string
     initialData: StructureInfoData
     affiliates: Affiliate[]
 }
 
-export function StructureTab({ parishId, initialData, affiliates }: StructureTabProps) {
+export function StructureTab({ siteId, initialData, affiliates }: StructureTabProps) {
     const [isPending, startTransition] = useTransition()
     const [result, setResult] = useState<{ success?: boolean, error?: string } | null>(null)
 
@@ -35,7 +35,7 @@ export function StructureTab({ parishId, initialData, affiliates }: StructureTab
         }
 
         startTransition(async () => {
-            const res = await updateStructureInfo(parishId, data)
+            const res = await updateStructureInfo(siteId, data)
             setResult(res.error ? { error: res.error } : { success: true })
             if (!res.error) setTimeout(() => setResult(null), 3000)
         })
@@ -122,7 +122,7 @@ export function StructureTab({ parishId, initialData, affiliates }: StructureTab
                     {(isCreating || editingId) && (
                         <AffiliateForm
                             affiliate={affiliates.find(a => a.id === editingId)}
-                            parishId={parishId}
+                            siteId={siteId}
                             onCancel={() => {
                                 setIsCreating(false)
                                 setEditingId(null)
@@ -139,9 +139,9 @@ export function StructureTab({ parishId, initialData, affiliates }: StructureTab
     )
 }
 
-function AffiliateForm({ affiliate, parishId, onCancel, onSuccess }: {
+function AffiliateForm({ affiliate, siteId, onCancel, onSuccess }: {
     affiliate?: Affiliate,
-    parishId: string,
+    siteId: string,
     onCancel: () => void,
     onSuccess: () => void
 }) {
@@ -162,7 +162,7 @@ function AffiliateForm({ affiliate, parishId, onCancel, onSuccess }: {
             if (affiliate) {
                 res = await updateAffiliate(affiliate.id, data)
             } else {
-                res = await createAffiliate(parishId, data)
+                res = await createAffiliate(siteId, data)
             }
 
             if (res.error) {

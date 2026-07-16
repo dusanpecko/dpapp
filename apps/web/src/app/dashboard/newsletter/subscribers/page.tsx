@@ -15,16 +15,16 @@ export default async function SubscribersPage() {
 
     const { data: profile } = await supabase
         .from('profiles')
-        .select('parish_id')
+        .select('site_id')
         .eq('id', user.id)
         .single()
 
-    const parishId = (profile as any)?.parish_id
+    const siteId = (profile as any)?.site_id
 
     const { data: subscribers } = await supabase
         .from('newsletter_subscribers')
         .select('*')
-        .eq('parish_id', parishId)
+        .eq('site_id', siteId)
         .order('created_at', { ascending: false })
 
     return (

@@ -5,7 +5,7 @@ import { revalidatePath } from 'next/cache'
 
 export type AdorationSlot = {
     id: string
-    parish_id: string
+    site_id: string
     day_of_week: number
     hour: number
     is_active: boolean
@@ -16,7 +16,7 @@ export type AdorationSlot = {
 
 export type AdorationRegistration = {
     id: string
-    parish_id: string
+    site_id: string
     slot_id: string
     full_name: string
     email?: string
@@ -28,9 +28,9 @@ export type AdorationRegistration = {
 }
 
 /**
- * Fetches the 168-hour grid for a parish with active registrations
+ * Fetches the 168-hour grid for a site with active registrations
  */
-export async function getAdorationGrid(parishId: string) {
+export async function getAdorationGrid(siteId: string) {
     const supabase = await createClient()
     const adminSupabase = await createAdminClient()
 
@@ -41,11 +41,11 @@ export async function getAdorationGrid(parishId: string) {
     if (user) {
         const { data: profile } = await supabase
             .from('profiles')
-            .select('role, parish_id')
+            .select('role, site_id')
             .eq('id', user.id)
             .single()
 
-        isAdmin = profile?.role === 'superadmin' || (profile?.role === 'admin' && profile?.parish_id === parishId)
+        isAdmin = profile?.role === 'superadmin' || (profile?.role === 'admin' && profile?.site_id === siteId)
     }
 
     // 2. Fetch slots and registrations using admin client to bypass RLS
@@ -55,7 +55,7 @@ export async function getAdorationGrid(parishId: string) {
             *,
             registrations:adoration_registrations(*)
         `)
-        .eq('parish_id', parishId)
+        .eq('site_id', siteId)
         .eq('adoration_registrations.status', 'active')
         .order('day_of_week', { ascending: true })
         .order('hour', { ascending: true })
@@ -83,16 +83,16 @@ export async function getAdorationGrid(parishId: string) {
 }
 
 /**
- * Initializes a full 168-hour grid for a parish if it doesn't exist
+ * Initializes a full 168-hour grid for a site if it doesn't exist
  */
-export async function initializeParishAdoration(parishId: string) {
+export async function initializeSiteAdoration(siteId: string) {
     const supabase = await createClient()
 
     // Check if slots already exist
     const { count } = await supabase
         .from('adoration_slots' as any)
         .select('*', { count: 'exact', head: true })
-        .eq('parish_id', parishId)
+        .eq('site_id', siteId)
 
     if (count && count > 0) return { success: true, message: 'Already initialized' }
 
@@ -100,7 +100,7 @@ export async function initializeParishAdoration(parishId: string) {
     for (let day = 0; day < 7; day++) {
         for (let hour = 0; hour < 24; hour++) {
             slotsToInsert.push({
-                parish_id: parishId,
+                site_id: siteId,
                 day_of_week: day,
                 hour: hour,
                 is_active: true
@@ -125,7 +125,7 @@ export async function initializeParishAdoration(parishId: string) {
  * Registers a person for a specific adoration slot
  */
 export async function registerForAdoration(data: {
-    parish_id: string
+    site_id: string
     slot_id: string
     full_name: string
     email?: string
@@ -172,9 +172,9 @@ export async function updateRegistrationStatus(id: string, status: 'active' | 'c
 }
 
 /**
- * Bulk updates the adoration schedule for a parish
+ * Bulk updates the adoration schedule for a site
  */
-export async function updateParishAdorationSchedule(parishId: string, config: {
+export async function updateSiteAdorationSchedule(siteId: string, config: {
     activeDays: number[]
     startHour: number
     endHour: number
@@ -184,13 +184,13 @@ export async function updateParishAdorationSchedule(parishId: string, config: {
     // First, set all slots to inactive
     await (supabase.from('adoration_slots' as any) as any)
         .update({ is_active: false })
-        .eq('parish_id', parishId)
+        .eq('site_id', siteId)
 
     // Then, set specific slots to active
     // We update slots where day_of_week is in activeDays AND hour is between startHour and endHour
     const { error } = await (supabase.from('adoration_slots' as any) as any)
         .update({ is_active: true })
-        .eq('parish_id', parishId)
+        .eq('site_id', siteId)
         .in('day_of_week', config.activeDays)
         .gte('hour', config.startHour)
         .lte('hour', config.endHour)

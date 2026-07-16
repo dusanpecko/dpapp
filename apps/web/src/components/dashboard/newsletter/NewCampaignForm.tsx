@@ -11,10 +11,10 @@ import { Loader2, Send } from 'lucide-react'
 import { useRouter } from 'next/navigation'
 
 interface NewCampaignFormProps {
-    parishId: string
+    siteId: string
 }
 
-export function NewCampaignForm({ parishId }: NewCampaignFormProps) {
+export function NewCampaignForm({ siteId }: NewCampaignFormProps) {
     const [isLoading, setIsLoading] = useState(false)
     const [error, setError] = useState<string | null>(null)
     const router = useRouter()
@@ -29,7 +29,7 @@ export function NewCampaignForm({ parishId }: NewCampaignFormProps) {
         const content = formData.get('content') as string
 
         try {
-            const res = await sendCampaign(parishId, subject, content)
+            const res = await sendCampaign(siteId, subject, content)
             if (res.error) {
                 setError(res.error)
             } else {

@@ -2,7 +2,7 @@ import { createClient } from '@/lib/supabase/server'
 import { notFound } from 'next/navigation'
 import { PublicPageRenderer } from '@/components/public/PublicPageRenderer'
 import { SiteHeader } from '@/components/public/SiteHeader'
-import { ParishFooter } from '@/components/public/ParishFooter'
+import { SiteFooter } from '@/components/public/SiteFooter'
 import { PreviewBanner } from '@/components/public/PreviewBanner'
 
 interface PreviewPageProps {
@@ -30,15 +30,15 @@ export default async function PreviewPage({ searchParams }: PreviewPageProps) {
         notFound()
     }
 
-    // 2. Fetch the parish associated with this page
-    const { data: parish, error: parishError } = await (supabase as any)
-        .from('parishes')
+    // 2. Fetch the site associated with this page
+    const { data: site, error: siteError } = await (supabase as any)
+        .from('sites')
         .select('*')
-        .eq('id', page.parish_id)
+        .eq('id', page.site_id)
         .single()
 
-    if (parishError || !parish) {
-        console.error('[Preview] Parish not found:', parishError)
+    if (siteError || !site) {
+        console.error('[Preview] Site not found:', siteError)
         notFound()
     }
 
@@ -48,21 +48,21 @@ export default async function PreviewPage({ searchParams }: PreviewPageProps) {
             <PreviewBanner pageTitle={page.title} />
 
             {/* Render the Header component (async component) */}
-            <SiteHeader parish={parish as any} />
+            <SiteHeader site={site as any} />
 
             <main className="flex-1">
                 <PublicPageRenderer
                     page={page as any}
-                    parish={parish as any}
+                    site={site as any}
                 />
             </main>
 
             <footer className="border-t bg-slate-50 dark:bg-slate-900/50">
                 <div className="container mx-auto px-4 py-16">
-                    <ParishFooter parish={parish as any} />
+                    <SiteFooter site={site as any} />
                 </div>
                 <div className="border-t py-8 text-center text-[10px] text-slate-400 uppercase tracking-widest font-bold">
-                    <p>Powered by <span className="text-slate-900">parochia.one</span></p>
+                    <p>Powered by <span className="text-slate-900">dpapp.one</span></p>
                 </div>
             </footer>
         </div>

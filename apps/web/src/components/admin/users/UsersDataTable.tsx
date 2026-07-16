@@ -30,7 +30,7 @@ interface User {
     last_name: string | null
     role: string
     created_at: string
-    parish: {
+    site: {
         id: string
         name: string
         city: string
@@ -73,10 +73,10 @@ export function UsersDataTable({ users }: UsersDataTableProps) {
                             </TableCell>
                             <TableCell>{user.email}</TableCell>
                             <TableCell>
-                                {user.parish ? (
+                                {user.site ? (
                                     <div className="flex flex-col">
-                                        <span className="font-medium">{user.parish.name}</span>
-                                        <span className="text-xs text-muted-foreground">{user.parish.city}</span>
+                                        <span className="font-medium">{user.site.name}</span>
+                                        <span className="text-xs text-muted-foreground">{user.site.city}</span>
                                     </div>
                                 ) : (
                                     <span className="text-muted-foreground italic">Bez farnosti</span>
@@ -124,7 +124,7 @@ export function UsersDataTable({ users }: UsersDataTableProps) {
                     isOpen={isSheetOpen}
                     onClose={() => setIsSheetOpen(false)}
                     userId={selectedUser.id}
-                    parishId={selectedUser.parish?.id || null}
+                    siteId={selectedUser.site?.id || null}
                     userName={
                         selectedUser.first_name || selectedUser.last_name
                             ? `${selectedUser.first_name || ''} ${selectedUser.last_name || ''}`.trim()

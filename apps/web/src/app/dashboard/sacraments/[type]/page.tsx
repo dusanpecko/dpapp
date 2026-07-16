@@ -27,49 +27,49 @@ export default async function SacramentEditPage({ params }: { params: Promise<{ 
 
     if (!user) redirect('/login')
 
-    // Fetch profile to get parish_id
+    // Fetch profile to get site_id
     const { data: profile } = await supabase
         .from('profiles')
-        .select('parish_id')
+        .select('site_id')
         .eq('id', user.id)
         .single()
 
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    const parishId = (profile as any)?.parish_id
+    const siteId = (profile as any)?.site_id
 
-    if (!parishId) redirect('/dashboard')
+    if (!siteId) redirect('/dashboard')
 
     // Fetch existing sacrament data
     const { data: sacrament } = await supabase
         .from('sacraments')
         .select('*')
-        .eq('parish_id', parishId)
+        .eq('site_id', siteId)
         .eq('type', type as any)
         .single() as any
 
     // Verify AI access
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    const subscriptionTier = (sacrament?.parish as any)?.subscription_tier || 'free'
-    // Note: We need to fetch parish to get subscription_tier if generic join is tricky
-    // Let's optimize: fetch parish data separately or use join if capable.
+    const subscriptionTier = (sacrament?.site as any)?.subscription_tier || 'free'
+    // Note: We need to fetch site to get subscription_tier if generic join is tricky
+    // Let's optimize: fetch site data separately or use join if capable.
     // Given the current query only selects *, it implies no join.
-    // Better: fetch parish details since we need it for permissions.
+    // Better: fetch site details since we need it for permissions.
 
-    const { data: parish } = await supabase
-        .from('parishes')
+    const { data: site } = await supabase
+        .from('sites')
         .select('subscription_tier, supported_languages, language')
-        .eq('id', parishId)
+        .eq('id', siteId)
         .single()
 
-    const tier = (parish as any)?.subscription_tier || 'free'
+    const tier = (site as any)?.subscription_tier || 'free'
     const canUseAI = TIER_CONFIG[tier as keyof typeof TIER_CONFIG]?.features?.aiBuilder ?? false
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    const supportedLanguages = (parish as any)?.supported_languages || ['sk']
-    const primaryLanguage = (parish as any)?.language || 'sk'
+    const supportedLanguages = (site as any)?.supported_languages || ['sk']
+    const primaryLanguage = (site as any)?.language || 'sk'
 
     return (
         <SacramentEditor
-            parishId={parishId}
+            siteId={siteId}
             sacramentType={type}
             title={sacrament?.title || label}
             initialContent={sacrament?.content}

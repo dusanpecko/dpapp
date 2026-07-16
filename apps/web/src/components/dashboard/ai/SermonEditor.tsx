@@ -29,8 +29,8 @@ interface Message {
 }
 
 interface SermonEditorProps {
-    parishId: string
-    parishName: string
+    siteId: string
+    siteName: string
     subscriptionTier?: string
 }
 
@@ -41,7 +41,7 @@ interface SermonPreview {
     status: string | null
 }
 
-export function SermonEditor({ parishId, parishName, subscriptionTier = 'free' }: SermonEditorProps) {
+export function SermonEditor({ siteId, siteName, subscriptionTier = 'free' }: SermonEditorProps) {
     const router = useRouter()
     const searchParams = useSearchParams()
 
@@ -83,7 +83,7 @@ export function SermonEditor({ parishId, parishName, subscriptionTier = 'free' }
     }, []) // Run once on mount
 
     const refreshSermonsList = async () => {
-        const result = await listSermons(parishId)
+        const result = await listSermons(siteId)
         if (result.sermons) {
             setSermonsList(result.sermons)
         }
@@ -127,7 +127,7 @@ export function SermonEditor({ parishId, parishName, subscriptionTier = 'free' }
         // If indexing, show toast loading
         const toastId = index ? toast.loading('Ukladám a indexujem...') : null
 
-        const result = await saveSermon(parishId, sermonId, title, editorContent, index)
+        const result = await saveSermon(siteId, sermonId, title, editorContent, index)
 
         setIsSaving(false)
 
@@ -160,7 +160,7 @@ export function SermonEditor({ parishId, parishName, subscriptionTier = 'free' }
                 refreshSermonsList()
             }
         }
-    }, [parishId, sermonId, title, editorContent])
+    }, [siteId, sermonId, title, editorContent])
 
     // Debouncer for autosave
     useEffect(() => {
@@ -201,7 +201,7 @@ export function SermonEditor({ parishId, parishName, subscriptionTier = 'free' }
         if (!confirmAction) return
 
         if (confirmAction.type === 'delete' && confirmAction.id) {
-            const res = await deleteSermon(parishId, confirmAction.id)
+            const res = await deleteSermon(siteId, confirmAction.id)
             if (res.error) {
                 toast.error('Chyba pri mazaní')
             } else {
@@ -212,7 +212,7 @@ export function SermonEditor({ parishId, parishName, subscriptionTier = 'free' }
                 }
             }
         } else if (confirmAction.type === 'clear') {
-            const res = await clearSermons(parishId)
+            const res = await clearSermons(siteId)
             if (res.error) {
                 toast.error('Chyba pri mazaní histórie')
             } else {
@@ -252,7 +252,7 @@ export function SermonEditor({ parishId, parishName, subscriptionTier = 'free' }
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({
                     messages: [...messages, userMessage],
-                    parishId
+                    siteId
                 })
             })
 
@@ -469,7 +469,7 @@ export function SermonEditor({ parishId, parishName, subscriptionTier = 'free' }
                             </div>
                             <div>
                                 <p className="text-sm font-bold text-slate-900">Kazateľský Asistent</p>
-                                <p className="text-[10px] text-slate-500">Čerpá z knižnice farnosti {parishName} a Magisterium.ai</p>
+                                <p className="text-[10px] text-slate-500">Čerpá z knižnice farnosti {siteName} a Magisterium.ai</p>
                             </div>
                         </div>
                     </div>

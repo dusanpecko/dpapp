@@ -8,13 +8,13 @@ export default async function RoomsSettingsPage() {
 
     if (!user) return <div>Unauthorized</div>
 
-    // Assume parish_id is available in metadata or fetch from profile
-    // For now, simplify: fetch profile to get parish_id
-    const { data: profile } = await supabase.from('profiles').select('parish_id').eq('id', user.id).single()
+    // Assume site_id is available in metadata or fetch from profile
+    // For now, simplify: fetch profile to get site_id
+    const { data: profile } = await supabase.from('profiles').select('site_id').eq('id', user.id).single()
 
-    if (!profile?.parish_id) return <div>Parish not found</div>
+    if (!profile?.site_id) return <div>Site not found</div>
 
-    const rooms = await getRooms(profile.parish_id)
+    const rooms = await getRooms(profile.site_id)
 
     return (
         <div className="space-y-6">
@@ -24,7 +24,7 @@ export default async function RoomsSettingsPage() {
                     Definujte, kde sa môžu konať rezervácie (napr. Farský úrad, Kostol, Pastoračná miestnosť).
                 </p>
             </div>
-            <RoomsClient rooms={rooms} parishId={profile.parish_id} />
+            <RoomsClient rooms={rooms} siteId={profile.site_id} />
         </div>
     )
 }

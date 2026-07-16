@@ -8,21 +8,21 @@ export default async function DashboardPage() {
     // Načítaj profil a štatistiky
     const { data: profile } = await supabase
         .from('profiles')
-        .select('*, parishes(*)')
+        .select('*, sites(*)')
         .eq('id', user?.id || '')
         .single()
 
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    const parishId = (profile as any)?.parish_id
+    const siteId = (profile as any)?.site_id
 
     // Počty pre dashboard (ak má farnosť)
     let stats = { posts: 0, events: 0, masses: 0, subscribers: 0 }
 
-    if (parishId) {
+    if (siteId) {
         const [postsCount, eventsCount, massesCount] = await Promise.all([
-            supabase.from('posts').select('id', { count: 'exact', head: true }).eq('parish_id', parishId),
-            supabase.from('events').select('id', { count: 'exact', head: true }).eq('parish_id', parishId),
-            supabase.from('masses').select('id', { count: 'exact', head: true }).eq('parish_id', parishId),
+            supabase.from('posts').select('id', { count: 'exact', head: true }).eq('site_id', siteId),
+            supabase.from('events').select('id', { count: 'exact', head: true }).eq('site_id', siteId),
+            supabase.from('masses').select('id', { count: 'exact', head: true }).eq('site_id', siteId),
         ])
 
         stats = {
@@ -97,7 +97,7 @@ export default async function DashboardPage() {
             </div>
 
             {/* Empty state ak nemá farnosť */}
-            {!parishId && (
+            {!siteId && (
                 <div className="bg-[var(--color-secondary)]/10 border border-[var(--color-secondary)] rounded-xl p-6 text-center">
                     <span className="text-4xl mb-4 block">🏠</span>
                     <h3 className="text-xl font-bold mb-2">Žiadna farnosť</h3>

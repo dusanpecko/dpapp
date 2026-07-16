@@ -25,7 +25,7 @@ interface Intention {
 }
 
 interface PrayerWallProps {
-    parishId: string
+    siteId: string
     initialIntentions: Intention[]
     userId?: string | null
     title: string
@@ -36,7 +36,7 @@ interface PrayerWallProps {
 }
 
 export function PrayerWall({
-    parishId,
+    siteId,
     initialIntentions,
     userId,
     title,
@@ -61,7 +61,7 @@ export function PrayerWall({
 
         setIsSubmitting(true)
         const res = await submitIntention({
-            parish_id: parishId,
+            site_id: siteId,
             name: name.trim() || undefined,
             intention: content.trim(),
             is_public: isPublic

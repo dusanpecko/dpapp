@@ -22,12 +22,12 @@ BEGIN
 END;
 $$ LANGUAGE plpgsql SECURITY DEFINER STABLE;
 
--- Oprava belongs_to_parish pre superadmina (môže pristupovať ku každej farnosti)
-CREATE OR REPLACE FUNCTION belongs_to_parish(check_parish_id UUID)
+-- Oprava belongs_to_site pre superadmina (môže pristupovať ku každej farnosti)
+CREATE OR REPLACE FUNCTION belongs_to_site(check_site_id UUID)
 RETURNS BOOLEAN AS $$
   SELECT EXISTS (
     SELECT 1 FROM profiles 
     WHERE id = auth.uid() 
-    AND (parish_id = check_parish_id OR role = 'superadmin')
+    AND (site_id = check_site_id OR role = 'superadmin')
   );
 $$ LANGUAGE SQL SECURITY DEFINER STABLE;

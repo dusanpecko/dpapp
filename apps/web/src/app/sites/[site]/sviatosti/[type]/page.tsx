@@ -10,33 +10,33 @@ interface PageProps {
 }
 
 export default async function PublicSacramentPage({ params }: PageProps) {
-    const { site, type } = await params
+    const { site: siteParam, type } = await params
     const supabase = await createClient()
 
-    // 1. Resolve parish (same logic as main page)
-    const domain = site.split(':')[0]
-    const rootDomain = process.env.NEXT_PUBLIC_ROOT_DOMAIN || 'parochia.one'
+    // 1. Resolve site (same logic as main page)
+    const domain = siteParam.split(':')[0]
+    const rootDomain = process.env.NEXT_PUBLIC_ROOT_DOMAIN || 'dpapp.one'
     const isSubdomain = domain.endsWith(`.${rootDomain}`) || domain.endsWith('.localhost')
 
-    let parish = null
+    let site = null
     if (isSubdomain) {
         const subdomain = domain.split('.')[0]
         const { data } = await supabase
-            .from('parishes')
+            .from('sites')
             .select('*')
             .eq('subdomain', subdomain)
             .single()
-        parish = data
+        site = data
     } else {
         const { data } = await supabase
-            .from('parishes')
+            .from('sites')
             .select('*')
             .eq('custom_domain', domain)
             .single()
-        parish = data
+        site = data
     }
 
-    if (!parish) {
+    if (!site) {
         notFound()
     }
 
@@ -44,7 +44,7 @@ export default async function PublicSacramentPage({ params }: PageProps) {
     const { data: sacrament } = await supabase
         .from('sacraments')
         .select('*')
-        .eq('parish_id', parish.id)
+        .eq('site_id', site.id)
         .eq('type', type as any)
         // .eq('is_active', true) // We might want to allow preview if authenticated, but for now simple
         .single()
@@ -53,7 +53,7 @@ export default async function PublicSacramentPage({ params }: PageProps) {
         notFound()
     }
 
-    const theme = (parish.settings as any)?.theme || {
+    const theme = (site.settings as any)?.theme || {
         primaryColor: '#7b2b3a',
         secondaryColor: '#FAF9F6',
         primaryFont: 'Inter',

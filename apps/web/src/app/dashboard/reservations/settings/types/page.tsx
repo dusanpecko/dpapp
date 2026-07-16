@@ -8,11 +8,11 @@ export default async function TypesSettingsPage() {
 
     if (!user) return <div>Unauthorized</div>
 
-    const { data: profile } = await supabase.from('profiles').select('parish_id').eq('id', user.id).single()
+    const { data: profile } = await supabase.from('profiles').select('site_id').eq('id', user.id).single()
 
-    if (!profile?.parish_id) return <div>Parish not found</div>
+    if (!profile?.site_id) return <div>Site not found</div>
 
-    const types = await getTypes(profile.parish_id)
+    const types = await getTypes(profile.site_id)
 
     return (
         <div className="space-y-6">
@@ -22,7 +22,7 @@ export default async function TypesSettingsPage() {
                     Druhy služieb, ktoré ponúkate (napr. Duchovný rozhovor, Spoveď). Pre každý typ môžete nastaviť trvanie a či vyžaduje schválenie.
                 </p>
             </div>
-            <TypesClient types={types} parishId={profile.parish_id} />
+            <TypesClient types={types} siteId={profile.site_id} />
         </div>
     )
 }

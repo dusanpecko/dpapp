@@ -1,5 +1,5 @@
 -- =====================================================
--- PAROCHIA.ONE - Rozšírené moduly
+-- DPAPP.ONE - Rozšírené moduly
 -- Migrácia 003: Newsletter, Formuláre, Sviatosti
 -- =====================================================
 
@@ -9,7 +9,7 @@
 
 CREATE TABLE newsletter_subscribers (
   id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
-  parish_id UUID NOT NULL REFERENCES parishes(id) ON DELETE CASCADE,
+  site_id UUID NOT NULL REFERENCES sites(id) ON DELETE CASCADE,
   
   -- Kontakt
   email TEXT NOT NULL,
@@ -26,10 +26,10 @@ CREATE TABLE newsletter_subscribers (
   source TEXT DEFAULT 'website',  -- website, form, import
   created_at TIMESTAMPTZ DEFAULT NOW(),
   
-  UNIQUE(parish_id, email)
+  UNIQUE(site_id, email)
 );
 
-CREATE INDEX idx_newsletter_parish ON newsletter_subscribers(parish_id);
+CREATE INDEX idx_newsletter_site ON newsletter_subscribers(site_id);
 CREATE INDEX idx_newsletter_confirmed ON newsletter_subscribers(is_confirmed) 
   WHERE is_confirmed = true AND unsubscribed_at IS NULL;
 
@@ -41,7 +41,7 @@ COMMENT ON TABLE newsletter_subscribers IS 'Odberatelia farského newslettera';
 
 CREATE TABLE newsletter_campaigns (
   id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
-  parish_id UUID NOT NULL REFERENCES parishes(id) ON DELETE CASCADE,
+  site_id UUID NOT NULL REFERENCES sites(id) ON DELETE CASCADE,
   
   -- Obsah
   subject TEXT NOT NULL,
@@ -64,7 +64,7 @@ CREATE TABLE newsletter_campaigns (
   updated_at TIMESTAMPTZ DEFAULT NOW()
 );
 
-CREATE INDEX idx_campaigns_parish ON newsletter_campaigns(parish_id);
+CREATE INDEX idx_campaigns_site ON newsletter_campaigns(site_id);
 
 -- =====================================================
 -- FORMULÁRE (dynamické)
@@ -72,7 +72,7 @@ CREATE INDEX idx_campaigns_parish ON newsletter_campaigns(parish_id);
 
 CREATE TABLE forms (
   id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
-  parish_id UUID NOT NULL REFERENCES parishes(id) ON DELETE CASCADE,
+  site_id UUID NOT NULL REFERENCES sites(id) ON DELETE CASCADE,
   
   -- Základné info
   name TEXT NOT NULL,
@@ -97,10 +97,10 @@ CREATE TABLE forms (
   created_at TIMESTAMPTZ DEFAULT NOW(),
   updated_at TIMESTAMPTZ DEFAULT NOW(),
   
-  UNIQUE(parish_id, slug)
+  UNIQUE(site_id, slug)
 );
 
-CREATE INDEX idx_forms_parish ON forms(parish_id);
+CREATE INDEX idx_forms_site ON forms(site_id);
 
 COMMENT ON TABLE forms IS 'Dynamické formuláre (prihlášky, registrácie...)';
 
@@ -111,7 +111,7 @@ COMMENT ON TABLE forms IS 'Dynamické formuláre (prihlášky, registrácie...)'
 CREATE TABLE form_submissions (
   id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
   form_id UUID NOT NULL REFERENCES forms(id) ON DELETE CASCADE,
-  parish_id UUID NOT NULL REFERENCES parishes(id) ON DELETE CASCADE,
+  site_id UUID NOT NULL REFERENCES sites(id) ON DELETE CASCADE,
   
   -- Odpovede
   data JSONB NOT NULL DEFAULT '{}',
@@ -133,7 +133,7 @@ CREATE TABLE form_submissions (
 );
 
 CREATE INDEX idx_submissions_form ON form_submissions(form_id);
-CREATE INDEX idx_submissions_parish ON form_submissions(parish_id);
+CREATE INDEX idx_submissions_site ON form_submissions(site_id);
 CREATE INDEX idx_submissions_status ON form_submissions(status);
 
 COMMENT ON TABLE form_submissions IS 'Odpovede na formuláre';
@@ -153,7 +153,7 @@ CREATE TYPE sacrament_type AS ENUM (
 
 CREATE TABLE sacrament_registrations (
   id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
-  parish_id UUID NOT NULL REFERENCES parishes(id) ON DELETE CASCADE,
+  site_id UUID NOT NULL REFERENCES sites(id) ON DELETE CASCADE,
   
   -- Typ sviatosti
   sacrament_type sacrament_type NOT NULL,
@@ -195,7 +195,7 @@ CREATE TABLE sacrament_registrations (
   updated_at TIMESTAMPTZ DEFAULT NOW()
 );
 
-CREATE INDEX idx_sacraments_parish ON sacrament_registrations(parish_id);
+CREATE INDEX idx_sacraments_site ON sacrament_registrations(site_id);
 CREATE INDEX idx_sacraments_type ON sacrament_registrations(sacrament_type);
 CREATE INDEX idx_sacraments_year ON sacrament_registrations(year);
 CREATE INDEX idx_sacraments_status ON sacrament_registrations(status);
@@ -208,7 +208,7 @@ COMMENT ON TABLE sacrament_registrations IS 'Prihlášky na sviatosti (krst, bir
 
 CREATE TABLE volunteers (
   id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
-  parish_id UUID NOT NULL REFERENCES parishes(id) ON DELETE CASCADE,
+  site_id UUID NOT NULL REFERENCES sites(id) ON DELETE CASCADE,
   profile_id UUID REFERENCES profiles(id),  -- Ak je registrovaný
   
   -- Kontakt
@@ -237,7 +237,7 @@ CREATE TABLE volunteers (
   updated_at TIMESTAMPTZ DEFAULT NOW()
 );
 
-CREATE INDEX idx_volunteers_parish ON volunteers(parish_id);
+CREATE INDEX idx_volunteers_site ON volunteers(site_id);
 CREATE INDEX idx_volunteers_status ON volunteers(status);
 
 COMMENT ON TABLE volunteers IS 'Databáza dobrovoľníkov farnosti';
@@ -248,7 +248,7 @@ COMMENT ON TABLE volunteers IS 'Databáza dobrovoľníkov farnosti';
 
 CREATE TABLE galleries (
   id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
-  parish_id UUID NOT NULL REFERENCES parishes(id) ON DELETE CASCADE,
+  site_id UUID NOT NULL REFERENCES sites(id) ON DELETE CASCADE,
   
   -- Info
   title TEXT NOT NULL,
@@ -265,7 +265,7 @@ CREATE TABLE galleries (
   created_at TIMESTAMPTZ DEFAULT NOW(),
   updated_at TIMESTAMPTZ DEFAULT NOW(),
   
-  UNIQUE(parish_id, slug)
+  UNIQUE(site_id, slug)
 );
 
 CREATE TABLE gallery_items (
@@ -283,7 +283,7 @@ CREATE TABLE gallery_items (
   created_at TIMESTAMPTZ DEFAULT NOW()
 );
 
-CREATE INDEX idx_galleries_parish ON galleries(parish_id);
+CREATE INDEX idx_galleries_site ON galleries(site_id);
 CREATE INDEX idx_gallery_items_gallery ON gallery_items(gallery_id);
 
 -- =====================================================
@@ -302,20 +302,20 @@ ALTER TABLE gallery_items ENABLE ROW LEVEL SECURITY;
 -- Newsletter
 CREATE POLICY "Members can view newsletter data"
   ON newsletter_subscribers FOR SELECT
-  USING (belongs_to_parish(parish_id));
+  USING (belongs_to_site(site_id));
 
 CREATE POLICY "Editor can manage subscribers"
   ON newsletter_subscribers FOR ALL
-  USING (belongs_to_parish(parish_id) AND has_role('editor'));
+  USING (belongs_to_site(site_id) AND has_role('editor'));
 
 -- Campaigns
 CREATE POLICY "Members can view campaigns"
   ON newsletter_campaigns FOR SELECT
-  USING (belongs_to_parish(parish_id));
+  USING (belongs_to_site(site_id));
 
 CREATE POLICY "Editor can manage campaigns"
   ON newsletter_campaigns FOR ALL
-  USING (belongs_to_parish(parish_id) AND has_role('editor'));
+  USING (belongs_to_site(site_id) AND has_role('editor'));
 
 -- Forms - verejné aktívne
 CREATE POLICY "Active forms are public"
@@ -324,12 +324,12 @@ CREATE POLICY "Active forms are public"
 
 CREATE POLICY "Editor can manage forms"
   ON forms FOR ALL
-  USING (belongs_to_parish(parish_id) AND has_role('editor'));
+  USING (belongs_to_site(site_id) AND has_role('editor'));
 
 -- Form submissions - len členovia
 CREATE POLICY "Members can view submissions"
   ON form_submissions FOR SELECT
-  USING (belongs_to_parish(parish_id));
+  USING (belongs_to_site(site_id));
 
 -- Verejné vkladanie
 CREATE POLICY "Anyone can submit forms"
@@ -338,25 +338,25 @@ CREATE POLICY "Anyone can submit forms"
 
 CREATE POLICY "Editor can manage submissions"
   ON form_submissions FOR UPDATE
-  USING (belongs_to_parish(parish_id) AND has_role('editor'));
+  USING (belongs_to_site(site_id) AND has_role('editor'));
 
 -- Sacraments
 CREATE POLICY "Members can view registrations"
   ON sacrament_registrations FOR SELECT
-  USING (belongs_to_parish(parish_id));
+  USING (belongs_to_site(site_id));
 
 CREATE POLICY "Editor can manage registrations"
   ON sacrament_registrations FOR ALL
-  USING (belongs_to_parish(parish_id) AND has_role('editor'));
+  USING (belongs_to_site(site_id) AND has_role('editor'));
 
 -- Volunteers
 CREATE POLICY "Members can view volunteers"
   ON volunteers FOR SELECT
-  USING (belongs_to_parish(parish_id));
+  USING (belongs_to_site(site_id));
 
 CREATE POLICY "Editor can manage volunteers"
   ON volunteers FOR ALL
-  USING (belongs_to_parish(parish_id) AND has_role('editor'));
+  USING (belongs_to_site(site_id) AND has_role('editor'));
 
 -- Galleries - publikované sú verejné
 CREATE POLICY "Published galleries are public"
@@ -365,11 +365,11 @@ CREATE POLICY "Published galleries are public"
 
 CREATE POLICY "Members can view all galleries"
   ON galleries FOR SELECT
-  USING (belongs_to_parish(parish_id));
+  USING (belongs_to_site(site_id));
 
 CREATE POLICY "Editor can manage galleries"
   ON galleries FOR ALL
-  USING (belongs_to_parish(parish_id) AND has_role('editor'));
+  USING (belongs_to_site(site_id) AND has_role('editor'));
 
 -- Gallery items
 CREATE POLICY "Gallery items are public for published"
@@ -387,7 +387,7 @@ CREATE POLICY "Editor can manage gallery items"
     EXISTS (
       SELECT 1 FROM galleries g 
       WHERE g.id = gallery_id 
-      AND belongs_to_parish(g.parish_id) 
+      AND belongs_to_site(g.site_id) 
       AND has_role('editor')
     )
   );

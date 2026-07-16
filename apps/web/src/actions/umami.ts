@@ -4,25 +4,25 @@ import { createClient } from '@/lib/supabase/server';
 import { createUmamiWebsite, getUmamiMetrics, getUmamiPageviews, getUmamiStats } from '@/lib/umami';
 
 /**
- * Gets analytics data for a parish
+ * Gets analytics data for a site
  */
-export async function getParishAnalytics(parishId: string) {
+export async function getSiteAnalytics(siteId: string) {
     const supabase = await createClient();
 
-    const { data: parish, error } = await supabase
-        .from('parishes')
+    const { data: site, error } = await supabase
+        .from('sites')
         .select('umami_website_id, name, subdomain')
-        .eq('id', parishId)
+        .eq('id', siteId)
         .single();
 
-    if (error || !parish) {
+    if (error || !site) {
         throw new Error('Farnosť nenájdená');
     }
 
     // If no Umami ID, try to create it
-    let websiteId = parish.umami_website_id;
+    let websiteId = site.umami_website_id;
     if (!websiteId) {
-        websiteId = await createParishUmami(parishId);
+        websiteId = await createSiteUmami(siteId);
         if (!websiteId) {
             return null;
         }
@@ -56,7 +56,7 @@ export async function getParishAnalytics(parishId: string) {
 }
 
 /**
- * Gets global analytics for the main platform (parochia.one)
+ * Gets global analytics for the main platform (dpapp.one)
  */
 export async function getGlobalAnalytics() {
     const websiteId = process.env.NEXT_PUBLIC_UMAMI_WEBSITE_ID || '19084d45-d8ee-47bf-8e73-b7947b67dd5b';
@@ -83,33 +83,33 @@ export async function getGlobalAnalytics() {
 }
 
 /**
- * Creates Umami website for a parish if it doesn't exist
+ * Creates Umami website for a site if it doesn't exist
  */
-export async function createParishUmami(parishId: string) {
+export async function createSiteUmami(siteId: string) {
     const supabase = await createClient();
 
-    const { data: parish, error } = await supabase
-        .from('parishes')
+    const { data: site, error } = await supabase
+        .from('sites')
         .select('id, name, slug, umami_website_id')
-        .eq('id', parishId)
+        .eq('id', siteId)
         .single();
 
-    if (error || !parish) {
-        console.error('Parish not found for Umami creation');
+    if (error || !site) {
+        console.error('Site not found for Umami creation');
         return null;
     }
 
-    if (parish.umami_website_id) {
-        return parish.umami_website_id;
+    if (site.umami_website_id) {
+        return site.umami_website_id;
     }
 
-    const websiteId = await createUmamiWebsite(parish.slug, parish.name);
+    const websiteId = await createUmamiWebsite(site.slug, site.name);
 
     if (websiteId) {
         await supabase
-            .from('parishes')
+            .from('sites')
             .update({ umami_website_id: websiteId })
-            .eq('id', parishId);
+            .eq('id', siteId);
 
         return websiteId;
     }

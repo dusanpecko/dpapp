@@ -24,19 +24,19 @@ export default async function EventsPage({
 
     const { data: rawProfile } = await supabase
         .from('profiles')
-        .select('parish_id')
+        .select('site_id')
         .eq('id', user.id)
         .single()
 
-    const parishId = (rawProfile as { parish_id: string })?.parish_id
-    if (!parishId) redirect('/dashboard')
+    const siteId = (rawProfile as { site_id: string })?.site_id
+    if (!siteId) redirect('/dashboard')
 
     const now = new Date().toISOString()
 
     let query = supabase
         .from('events')
         .select('*')
-        .eq('parish_id', parishId)
+        .eq('site_id', siteId)
 
     if (filter === 'upcoming') {
         query = query.gte('start_datetime', now).order('start_datetime', { ascending: true })

@@ -10,9 +10,9 @@ export default async function ReservationsListPage(props: { searchParams: Promis
 
     if (!user) return <div>Unauthorized</div>
 
-    const { data: profile } = await supabase.from('profiles').select('parish_id').eq('id', user.id).single()
+    const { data: profile } = await supabase.from('profiles').select('site_id').eq('id', user.id).single()
 
-    if (!profile?.parish_id) return <div>Parish not found</div>
+    if (!profile?.site_id) return <div>Site not found</div>
 
     // List view usually shows a Month or specific range. Let's do Month by default.
     const dateParam = searchParams.date || format(new Date(), 'yyyy-MM-dd')
@@ -21,7 +21,7 @@ export default async function ReservationsListPage(props: { searchParams: Promis
     const startDate = format(startOfMonth(date), 'yyyy-MM-dd')
     const endDate = format(endOfMonth(date), 'yyyy-MM-dd')
 
-    const reservations = await getReservations(profile.parish_id, startDate, endDate)
+    const reservations = await getReservations(profile.site_id, startDate, endDate)
 
     return (
         <div className="space-y-6">

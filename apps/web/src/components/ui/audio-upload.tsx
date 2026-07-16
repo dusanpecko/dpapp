@@ -33,7 +33,7 @@ interface AudioUploadProps {
     label?: string
     className?: string
     textToGenerate?: string
-    parishId: string
+    siteId: string
     canUseAI?: boolean
     locked?: boolean
 }
@@ -46,7 +46,7 @@ export function AudioUpload({
     label = 'Audio nahrávka',
     className,
     textToGenerate = '',
-    parishId,
+    siteId,
     canUseAI = false,
     locked = false
 }: AudioUploadProps) {
@@ -95,7 +95,7 @@ export function AudioUpload({
 
         setIsGenerating(true)
         try {
-            const res = await generateSacramentAudio(textToGenerate, parishId)
+            const res = await generateSacramentAudio(textToGenerate, siteId)
 
             if (res.error) {
                 toast.error(res.error)

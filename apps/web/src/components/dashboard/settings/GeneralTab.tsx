@@ -13,19 +13,19 @@ import { SUBSCRIPTION_TIERS } from '@/lib/config/subscriptions'
 import { CheckCircle2, XCircle, Loader2 } from 'lucide-react'
 
 interface GeneralTabProps {
-    parishId: string
+    siteId: string
     initialData: GeneralInfoData
     subscriptionTier: string
 }
 
-export function GeneralTab({ parishId, initialData, subscriptionTier }: GeneralTabProps) {
+export function GeneralTab({ siteId, initialData, subscriptionTier }: GeneralTabProps) {
     const [isLoading, setIsLoading] = useState(false)
     const [isCheckingAlias, setIsCheckingAlias] = useState(false)
     const [aliasStatus, setAliasStatus] = useState<'idle' | 'available' | 'taken' | 'error'>('idle')
     const [success, setSuccess] = useState(false)
     const [error, setError] = useState<string | null>(null)
 
-    const rootDomain = process.env.NEXT_PUBLIC_ROOT_DOMAIN || 'parochia.one'
+    const rootDomain = process.env.NEXT_PUBLIC_ROOT_DOMAIN || 'dpapp.one'
     const domainSuffix = `.${rootDomain}${rootDomain.includes('local') ? ':3000' : ''}`
     const [alias, setAlias] = useState(initialData.alias || '')
 
@@ -44,7 +44,7 @@ export function GeneralTab({ parishId, initialData, subscriptionTier }: GeneralT
         const timer = setTimeout(async () => {
             setIsCheckingAlias(true)
             try {
-                const res = await checkAliasAvailability(alias, parishId)
+                const res = await checkAliasAvailability(alias, siteId)
                 if (res.available) {
                     setAliasStatus('available')
                 } else {
@@ -58,7 +58,7 @@ export function GeneralTab({ parishId, initialData, subscriptionTier }: GeneralT
         }, 500)
 
         return () => clearTimeout(timer)
-    }, [alias, parishId, initialData.alias])
+    }, [alias, siteId, initialData.alias])
 
     async function onSubmit(e: React.FormEvent<HTMLFormElement>) {
         e.preventDefault()
@@ -79,7 +79,7 @@ export function GeneralTab({ parishId, initialData, subscriptionTier }: GeneralT
         }
 
         try {
-            const res = await updateGeneralInfo(parishId, data)
+            const res = await updateGeneralInfo(siteId, data)
             if (res.error) {
                 setError(res.error)
             } else {

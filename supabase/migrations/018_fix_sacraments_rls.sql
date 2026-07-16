@@ -1,22 +1,22 @@
 -- Oprava RLS policies pre tabuľku sacraments
 -- Pôvodné policies mali hardcoded logiku, ktorá nebrala do úvahy superadmina.
--- Teraz použijeme funkcie belongs_to_parish() a has_role(), ktoré sme opravili v 002/017.
+-- Teraz použijeme funkcie belongs_to_site() a has_role(), ktoré sme opravili v 002/017.
 
-DROP POLICY IF EXISTS "View own parish sacraments" ON sacraments;
-DROP POLICY IF EXISTS "Users can view their parish sacraments" ON sacraments;
-DROP POLICY IF EXISTS "Users can update their parish sacraments" ON sacraments;
-DROP POLICY IF EXISTS "Users can insert their parish sacraments" ON sacraments;
+DROP POLICY IF EXISTS "View own site sacraments" ON sacraments;
+DROP POLICY IF EXISTS "Users can view their site sacraments" ON sacraments;
+DROP POLICY IF EXISTS "Users can update their site sacraments" ON sacraments;
+DROP POLICY IF EXISTS "Users can insert their site sacraments" ON sacraments;
 
--- 1. SELECT (Vidieť môžu členovia farnosti + superadmin automaticky cez belongs_to_parish)
-CREATE POLICY "Members can view parish sacraments"
+-- 1. SELECT (Vidieť môžu členovia farnosti + superadmin automaticky cez belongs_to_site)
+CREATE POLICY "Members can view site sacraments"
   ON sacraments FOR SELECT
-  USING (belongs_to_parish(parish_id));
+  USING (belongs_to_site(site_id));
 
 -- 2. INSERT (Editori + Superadmini)
 CREATE POLICY "Editors can insert sacraments"
   ON sacraments FOR INSERT
   WITH CHECK (
-    belongs_to_parish(parish_id) 
+    belongs_to_site(site_id) 
     AND has_role('editor')
   );
 
@@ -24,7 +24,7 @@ CREATE POLICY "Editors can insert sacraments"
 CREATE POLICY "Editors can update sacraments"
   ON sacraments FOR UPDATE
   USING (
-    belongs_to_parish(parish_id) 
+    belongs_to_site(site_id) 
     AND has_role('editor')
   );
 
@@ -32,6 +32,6 @@ CREATE POLICY "Editors can update sacraments"
 CREATE POLICY "Admins can delete sacraments"
   ON sacraments FOR DELETE
   USING (
-    belongs_to_parish(parish_id) 
+    belongs_to_site(site_id) 
     AND has_role('admin')
   );

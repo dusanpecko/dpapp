@@ -11,7 +11,7 @@ export default async function OutreachPage() {
 
     // Fetch leads that are 'new' or 'contacted'
     const { data: leads } = await supabase
-        .from('parish_leads')
+        .from('site_leads')
         .select('*')
         .in('status', ['new', 'contacted', 'followup'])
         .order('created_at', { ascending: false })

@@ -11,11 +11,11 @@ import { type MaintenanceData } from '@/app/dashboard/settings/schemas'
 import { ShieldAlert, Lock, Unlock } from 'lucide-react'
 
 interface MaintenanceTabProps {
-    parishId: string
+    siteId: string
     initialData: MaintenanceData
 }
 
-export function MaintenanceTab({ parishId, initialData }: MaintenanceTabProps) {
+export function MaintenanceTab({ siteId, initialData }: MaintenanceTabProps) {
     const [isLoading, setIsLoading] = useState(false)
     const [success, setSuccess] = useState(false)
     const [error, setError] = useState<string | null>(null)
@@ -34,7 +34,7 @@ export function MaintenanceTab({ parishId, initialData }: MaintenanceTabProps) {
         }
 
         try {
-            const res = await updateMaintenanceMode(parishId, data)
+            const res = await updateMaintenanceMode(siteId, data)
             if (res.error) {
                 setError(res.error)
             } else {

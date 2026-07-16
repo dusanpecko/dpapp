@@ -44,14 +44,14 @@ export default async function WorkDashboardPage() {
 
     // Leads added today
     const { count: leadsCount } = await supabase
-        .from('parish_leads')
+        .from('site_leads')
         .select('id', { count: 'exact', head: true })
         .eq('added_by', user.id)
         .gte('created_at', todayIso)
 
     // My recent leads
     const { data: recentLeads } = await supabase
-        .from('parish_leads')
+        .from('site_leads')
         .select('*')
         .eq('added_by', user.id)
         .order('created_at', { ascending: false })

@@ -15,7 +15,7 @@ import { Switch } from '@/components/ui/switch'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
-export default function TypesClient({ types, parishId }: { types: any[], parishId: string }) {
+export default function TypesClient({ types, siteId }: { types: any[], siteId: string }) {
     const { toast } = useToast()
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     const [editingType, setEditingType] = useState<any>(null)
@@ -82,7 +82,7 @@ export default function TypesClient({ types, parishId }: { types: any[], parishI
                 toast({ title: 'Typ aktualizovaný' })
             } else {
                 const res = await createType({
-                    parish_id: parishId,
+                    site_id: siteId,
                     name,
                     description,
                     duration_minutes: parseInt(duration),

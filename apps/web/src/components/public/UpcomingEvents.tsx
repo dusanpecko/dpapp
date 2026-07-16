@@ -6,16 +6,16 @@ import { formatTime } from '@/lib/utils'
 import type { Event } from '@/types/database'
 
 interface UpcomingEventsProps {
-    parishId: string
-    parishSlug: string
+    siteId: string
+    siteSlug: string
     maxEvents?: number
     showSubscribe?: boolean
     isCompact?: boolean
 }
 
 export async function UpcomingEvents({
-    parishId,
-    parishSlug,
+    siteId,
+    siteSlug,
     maxEvents = 5,
     showSubscribe = true,
     isCompact = false
@@ -25,7 +25,7 @@ export async function UpcomingEvents({
     const { data: events } = await supabase
         .from('events')
         .select('*')
-        .eq('parish_id', parishId)
+        .eq('site_id', siteId)
         .eq('published', true)
         .gte('start_datetime', new Date().toISOString())
         .order('start_datetime', { ascending: true })
@@ -57,7 +57,7 @@ export async function UpcomingEvents({
                                 event.linked_article_id ? `/news/${event.linked_article_id}` :
                                     event.linked_component_id ? `/${event.linked_component_id}` :
                                         event.external_link ? event.external_link :
-                                            `/api/farnost/${parishSlug}/event/${event.id}.ics`
+                                            `/api/farnost/${siteSlug}/event/${event.id}.ics`
                             }
                             target={event.external_link ? "_blank" : "_self"}
                             className="flex items-center gap-3 group transition-colors hover:text-[var(--color-primary)]"
@@ -88,7 +88,7 @@ export async function UpcomingEvents({
                     Najbližšie udalosti
                 </h2>
                 {showSubscribe && (
-                    <Link href={`/api/farnost/${parishSlug}/calendar.ics`} target="_blank">
+                    <Link href={`/api/farnost/${siteSlug}/calendar.ics`} target="_blank">
                         <Button variant="ghost" size="sm" className="text-blue-600 hover:text-blue-700 hover:bg-blue-50 dark:hover:bg-blue-900/20 rounded-xl font-semibold">
                             <Bell className="w-3.5 h-3.5 mr-2" />
                             Odoberať kalendár
@@ -157,7 +157,7 @@ export async function UpcomingEvents({
                                         </Button>
                                     </Link>
                                 ) : (
-                                    <Link href={`/api/farnost/${parishSlug}/event/${event.id}.ics`} target="_blank">
+                                    <Link href={`/api/farnost/${siteSlug}/event/${event.id}.ics`} target="_blank">
                                         <Button variant="ghost" size="icon" title="Pridať do kalendára" className="rounded-full bg-slate-50 dark:bg-slate-800 text-slate-600 dark:text-slate-400 hover:bg-slate-900 dark:hover:bg-white hover:text-white dark:hover:text-slate-900 transition-all transform group-hover:scale-110">
                                             <Calendar className="w-5 h-5" />
                                         </Button>

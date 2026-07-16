@@ -8,11 +8,11 @@ export default async function PriestsSettingsPage() {
 
     if (!user) return <div>Unauthorized</div>
 
-    const { data: profile } = await supabase.from('profiles').select('parish_id').eq('id', user.id).single()
+    const { data: profile } = await supabase.from('profiles').select('site_id').eq('id', user.id).single()
 
-    if (!profile?.parish_id) return <div>Parish not found</div>
+    if (!profile?.site_id) return <div>Site not found</div>
 
-    const priests = await getPriests(profile.parish_id)
+    const priests = await getPriests(profile.site_id)
 
     return (
         <div className="space-y-6">
@@ -22,7 +22,7 @@ export default async function PriestsSettingsPage() {
                     Zoznam osôb, ktoré sú dostupné pre rezervácie. Tu môžete nastaviť aj ich kontaktné údaje.
                 </p>
             </div>
-            <PriestsClient priests={priests} parishId={profile.parish_id} />
+            <PriestsClient priests={priests} siteId={profile.site_id} />
         </div>
     )
 }

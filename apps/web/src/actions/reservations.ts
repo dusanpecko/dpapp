@@ -15,7 +15,7 @@ export type ReservationSlot = {
 }
 
 export async function getAvailableSlots(
-    parishId: string,
+    siteId: string,
     date: string, // YYYY-MM-DD
     typeId: string,
     priestId?: string
@@ -60,7 +60,7 @@ export async function getAvailableSlots(
         const { data: allPriestsData } = await supabase
             .from('reservation_priests' as any)
             .select('*, reservation_priest_services!inner(*)')
-            .eq('parish_id', parishId)
+            .eq('site_id', siteId)
             .eq('is_active', true)
             .eq('reservation_priest_services.type_id', typeId)
 
@@ -214,7 +214,7 @@ export async function updateReservationStatus(
         .select(`
             *,
             reservation_types (name),
-            parishes (name, email)
+            sites (name, email)
         `)
         .eq('id', id)
         .single()
@@ -248,7 +248,7 @@ export async function updateReservationStatus(
     // Send email notification to client
     if (reservation && reservation.client_email) {
         try {
-            const { sendParishEmail } = await import('@/lib/email')
+            const { sendSiteEmail } = await import('@/lib/email')
             const typeName = (reservation as any).reservation_types?.name || 'Rezervácia'
             const date = format(new Date(reservation.reservation_date), 'd. M. yyyy', { locale: sk })
             const time = reservation.start_time.substring(0, 5)
@@ -303,8 +303,8 @@ export async function updateReservationStatus(
             }
 
             if (subject && html) {
-                await sendParishEmail({
-                    parishId: reservation.parish_id,
+                await sendSiteEmail({
+                    siteId: reservation.site_id,
                     to: reservation.client_email,
                     subject,
                     html,
@@ -324,7 +324,7 @@ export async function updateReservationStatus(
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 export async function createReservation(data: {
-    parish_id: string
+    site_id: string
     priest_id: string
     type_id: string
     room_id?: string
@@ -339,9 +339,9 @@ export async function createReservation(data: {
     try {
         // Use admin client to bypass RLS for public reservation creation
         const supabase = await createAdminClient()
-        const { parish_id, priest_id, type_id, date, time } = data
+        const { site_id, priest_id, type_id, date, time } = data
 
-        console.log('[createReservation] Starting reservation creation:', { parish_id, priest_id, type_id, date, time })
+        console.log('[createReservation] Starting reservation creation:', { site_id, priest_id, type_id, date, time })
 
         // Get type
         const { data: typeData, error: typeError } = await supabase
@@ -391,7 +391,7 @@ export async function createReservation(data: {
         const { data: reservation, error } = await supabase
             .from('reservations' as any)
             .insert({
-                parish_id,
+                site_id,
                 priest_id,
                 type_id,
                 room_id: data.room_id,
@@ -421,11 +421,11 @@ export async function createReservation(data: {
         // Send Email
         try {
             console.log('[createReservation] Attempting to send confirmation email to:', data.client_email)
-            const { sendParishEmail } = await import('@/lib/email')
+            const { sendSiteEmail } = await import('@/lib/email')
 
             // Notification to Client
-            await sendParishEmail({
-                parishId: parish_id,
+            await sendSiteEmail({
+                siteId: site_id,
                 to: data.client_email,
                 subject: `Potvrdenie rezervácie: ${type.name}`,
                 html: `
@@ -459,13 +459,13 @@ export async function createReservation(data: {
 }
 
 // Settings: Rooms
-export async function getRooms(parishId: string) {
+export async function getRooms(siteId: string) {
     const supabase = await createClient()
-    const { data } = await supabase.from('reservation_rooms' as any).select('*').eq('parish_id', parishId).order('name')
+    const { data } = await supabase.from('reservation_rooms' as any).select('*').eq('site_id', siteId).order('name')
     return data || []
 }
 
-export async function createRoom(data: { parish_id: string; name: string; description?: string; capacity: number }) {
+export async function createRoom(data: { site_id: string; name: string; description?: string; capacity: number }) {
     const supabase = await createClient()
     const { error } = await supabase.from('reservation_rooms' as any).insert(data)
     if (error) return { error: error.message }
@@ -490,14 +490,14 @@ export async function deleteRoom(id: string) {
 }
 
 // Settings: Types
-export async function getTypes(parishId: string) {
+export async function getTypes(siteId: string) {
     const supabase = await createClient()
-    const { data } = await supabase.from('reservation_types' as any).select('*').eq('parish_id', parishId).order('name')
+    const { data } = await supabase.from('reservation_types' as any).select('*').eq('site_id', siteId).order('name')
     return data || []
 }
 
 export async function createType(data: {
-    parish_id: string;
+    site_id: string;
     name: string;
     description?: string;
     duration_minutes: number;
@@ -537,15 +537,15 @@ export async function deleteType(id: string) {
 }
 
 // Settings: Priests
-export async function getPriests(parishId: string) {
+export async function getPriests(siteId: string) {
     const supabase = await createClient()
     // Also fetch services bindings? For now just priests
-    const { data } = await supabase.from('reservation_priests' as any).select('*').eq('parish_id', parishId).order('name')
+    const { data } = await supabase.from('reservation_priests' as any).select('*').eq('site_id', siteId).order('name')
     return data || []
 }
 
 export async function createPriest(data: {
-    parish_id: string;
+    site_id: string;
     name: string;
     title?: string;
     email?: string;
@@ -563,11 +563,11 @@ export async function createPriest(data: {
 
     if (priestError) return { error: priestError.message }
 
-    // 2. Get all active reservation types for this parish
+    // 2. Get all active reservation types for this site
     const { data: types } = await supabase
         .from('reservation_types' as any)
         .select('id')
-        .eq('parish_id', data.parish_id)
+        .eq('site_id', data.site_id)
         .eq('is_active', true)
 
     // 3. Automatically assign all types to this priest
@@ -659,7 +659,7 @@ export async function saveAvailability(priestId: string, dayOfWeek: number, rang
 }
 
 // Settings: Exceptions
-export async function getExceptions(parishId: string) {
+export async function getExceptions(siteId: string) {
     const supabase = await createClient()
     const { data } = await supabase
         .from('reservation_exceptions' as any)
@@ -668,10 +668,10 @@ export async function getExceptions(parishId: string) {
             reservation_priests!inner (
                 id,
                 name,
-                parish_id
+                site_id
             )
         `)
-        .eq('reservation_priests.parish_id', parishId)
+        .eq('reservation_priests.site_id', siteId)
         .order('exception_date', { ascending: false })
 
     return data || []
@@ -723,7 +723,7 @@ export async function deleteReservation(id: string) {
     return { success: true }
 }
 
-export async function getReservations(parishId: string, startDate: string, endDate: string) {
+export async function getReservations(siteId: string, startDate: string, endDate: string) {
     const supabase = await createClient()
     const { data } = await supabase
         .from('reservations' as any)
@@ -733,7 +733,7 @@ export async function getReservations(parishId: string, startDate: string, endDa
             reservation_priests (name),
             reservation_rooms (name)
         `)
-        .eq('parish_id', parishId)
+        .eq('site_id', siteId)
         .gte('reservation_date', startDate)
         .lte('reservation_date', endDate)
         .order('reservation_date')

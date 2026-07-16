@@ -11,31 +11,31 @@ export default async function NewPostPage() {
 
     const { data: profile } = await supabase
         .from('profiles')
-        .select('parish_id')
+        .select('site_id')
         .eq('id', user.id)
         .single()
 
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    const parishId = (profile as any)?.parish_id
+    const siteId = (profile as any)?.site_id
 
-    if (!parishId) redirect('/dashboard')
+    if (!siteId) redirect('/dashboard')
 
     // Fetch config
-    const { data: parish } = await supabase
-        .from('parishes')
+    const { data: site } = await supabase
+        .from('sites')
         .select('subscription_tier, supported_languages, language')
-        .eq('id', parishId)
+        .eq('id', siteId)
         .single()
 
-    const tier = (parish as any)?.subscription_tier || 'free'
+    const tier = (site as any)?.subscription_tier || 'free'
     const canUseAI = TIER_CONFIG[tier as keyof typeof TIER_CONFIG]?.features?.aiBuilder ?? false
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    const supportedLanguages = (parish as any)?.supported_languages || ['sk']
-    const primaryLanguage = (parish as any)?.language || 'sk'
+    const supportedLanguages = (site as any)?.supported_languages || ['sk']
+    const primaryLanguage = (site as any)?.language || 'sk'
 
     return (
         <PostEditor
-            parishId={parishId}
+            siteId={siteId}
             postType="news"
             canUseAI={canUseAI}
             supportedLanguages={supportedLanguages}

@@ -20,7 +20,7 @@ export type Database = {
           created_at: string | null
           id: string
           name: string
-          parish_id: string
+          site_id: string
           updated_at: string | null
         }
         Insert: {
@@ -28,7 +28,7 @@ export type Database = {
           created_at?: string | null
           id?: string
           name: string
-          parish_id: string
+          site_id: string
           updated_at?: string | null
         }
         Update: {
@@ -36,15 +36,15 @@ export type Database = {
           created_at?: string | null
           id?: string
           name?: string
-          parish_id?: string
+          site_id?: string
           updated_at?: string | null
         }
         Relationships: [
           {
-            foreignKeyName: "affiliates_parish_id_fkey"
-            columns: ["parish_id"]
+            foreignKeyName: "affiliates_site_id_fkey"
+            columns: ["site_id"]
             isOneToOne: false
-            referencedRelation: "parishes"
+            referencedRelation: "sites"
             referencedColumns: ["id"]
           },
         ]
@@ -97,7 +97,7 @@ export type Database = {
           linked_article_id: string | null
           linked_component_id: string | null
           location: string | null
-          parish_id: string
+          site_id: string
           published: boolean | null
           recurrence_rule: string | null
           recurring: Json | null
@@ -119,7 +119,7 @@ export type Database = {
           linked_article_id?: string | null
           linked_component_id?: string | null
           location?: string | null
-          parish_id: string
+          site_id: string
           published?: boolean | null
           recurrence_rule?: string | null
           recurring?: Json | null
@@ -141,7 +141,7 @@ export type Database = {
           linked_article_id?: string | null
           linked_component_id?: string | null
           location?: string | null
-          parish_id?: string
+          site_id?: string
           published?: boolean | null
           recurrence_rule?: string | null
           recurring?: Json | null
@@ -158,10 +158,10 @@ export type Database = {
             referencedColumns: ["id"]
           },
           {
-            foreignKeyName: "events_parish_id_fkey"
-            columns: ["parish_id"]
+            foreignKeyName: "events_site_id_fkey"
+            columns: ["site_id"]
             isOneToOne: false
-            referencedRelation: "parishes"
+            referencedRelation: "sites"
             referencedColumns: ["id"]
           },
         ]
@@ -176,7 +176,7 @@ export type Database = {
           ip_address: unknown
           name: string | null
           notes: string | null
-          parish_id: string
+          site_id: string
           reviewed_at: string | null
           reviewed_by: string | null
           status: string | null
@@ -191,7 +191,7 @@ export type Database = {
           ip_address?: unknown
           name?: string | null
           notes?: string | null
-          parish_id: string
+          site_id: string
           reviewed_at?: string | null
           reviewed_by?: string | null
           status?: string | null
@@ -206,7 +206,7 @@ export type Database = {
           ip_address?: unknown
           name?: string | null
           notes?: string | null
-          parish_id?: string
+          site_id?: string
           reviewed_at?: string | null
           reviewed_by?: string | null
           status?: string | null
@@ -221,10 +221,10 @@ export type Database = {
             referencedColumns: ["id"]
           },
           {
-            foreignKeyName: "form_submissions_parish_id_fkey"
-            columns: ["parish_id"]
+            foreignKeyName: "form_submissions_site_id_fkey"
+            columns: ["site_id"]
             isOneToOne: false
-            referencedRelation: "parishes"
+            referencedRelation: "sites"
             referencedColumns: ["id"]
           },
           {
@@ -247,7 +247,7 @@ export type Database = {
           is_active: boolean | null
           name: string
           opens_at: string | null
-          parish_id: string
+          site_id: string
           settings: Json | null
           slug: string
           updated_at: string | null
@@ -262,7 +262,7 @@ export type Database = {
           is_active?: boolean | null
           name: string
           opens_at?: string | null
-          parish_id: string
+          site_id: string
           settings?: Json | null
           slug: string
           updated_at?: string | null
@@ -277,7 +277,7 @@ export type Database = {
           is_active?: boolean | null
           name?: string
           opens_at?: string | null
-          parish_id?: string
+          site_id?: string
           settings?: Json | null
           slug?: string
           updated_at?: string | null
@@ -291,10 +291,10 @@ export type Database = {
             referencedColumns: ["id"]
           },
           {
-            foreignKeyName: "forms_parish_id_fkey"
-            columns: ["parish_id"]
+            foreignKeyName: "forms_site_id_fkey"
+            columns: ["site_id"]
             isOneToOne: false
-            referencedRelation: "parishes"
+            referencedRelation: "sites"
             referencedColumns: ["id"]
           },
         ]
@@ -307,7 +307,7 @@ export type Database = {
           description: string | null
           id: string
           is_published: boolean | null
-          parish_id: string
+          site_id: string
           published_at: string | null
           slug: string
           title: string
@@ -320,7 +320,7 @@ export type Database = {
           description?: string | null
           id?: string
           is_published?: boolean | null
-          parish_id: string
+          site_id: string
           published_at?: string | null
           slug: string
           title: string
@@ -333,7 +333,7 @@ export type Database = {
           description?: string | null
           id?: string
           is_published?: boolean | null
-          parish_id?: string
+          site_id?: string
           published_at?: string | null
           slug?: string
           title?: string
@@ -355,10 +355,10 @@ export type Database = {
             referencedColumns: ["id"]
           },
           {
-            foreignKeyName: "galleries_parish_id_fkey"
-            columns: ["parish_id"]
+            foreignKeyName: "galleries_site_id_fkey"
+            columns: ["site_id"]
             isOneToOne: false
-            referencedRelation: "parishes"
+            referencedRelation: "sites"
             referencedColumns: ["id"]
           },
         ]
@@ -417,7 +417,7 @@ export type Database = {
           language: string | null
           location: string | null
           note: string | null
-          parish_id: string
+          site_id: string
           special_date: string | null
           time: string
           updated_at: string | null
@@ -433,7 +433,7 @@ export type Database = {
           language?: string | null
           location?: string | null
           note?: string | null
-          parish_id: string
+          site_id: string
           special_date?: string | null
           time: string
           updated_at?: string | null
@@ -449,17 +449,17 @@ export type Database = {
           language?: string | null
           location?: string | null
           note?: string | null
-          parish_id?: string
+          site_id?: string
           special_date?: string | null
           time?: string
           updated_at?: string | null
         }
         Relationships: [
           {
-            foreignKeyName: "masses_parish_id_fkey"
-            columns: ["parish_id"]
+            foreignKeyName: "masses_site_id_fkey"
+            columns: ["site_id"]
             isOneToOne: false
-            referencedRelation: "parishes"
+            referencedRelation: "sites"
             referencedColumns: ["id"]
           },
         ]
@@ -474,7 +474,7 @@ export type Database = {
           id: string
           mime_type: string | null
           name: string
-          parish_id: string
+          site_id: string
           size_bytes: number | null
           uploaded_by: string | null
           url: string
@@ -489,7 +489,7 @@ export type Database = {
           id?: string
           mime_type?: string | null
           name: string
-          parish_id: string
+          site_id: string
           size_bytes?: number | null
           uploaded_by?: string | null
           url: string
@@ -504,7 +504,7 @@ export type Database = {
           id?: string
           mime_type?: string | null
           name?: string
-          parish_id?: string
+          site_id?: string
           size_bytes?: number | null
           uploaded_by?: string | null
           url?: string
@@ -512,10 +512,10 @@ export type Database = {
         }
         Relationships: [
           {
-            foreignKeyName: "media_parish_id_fkey"
-            columns: ["parish_id"]
+            foreignKeyName: "media_site_id_fkey"
+            columns: ["site_id"]
             isOneToOne: false
-            referencedRelation: "parishes"
+            referencedRelation: "sites"
             referencedColumns: ["id"]
           },
           {
@@ -536,7 +536,7 @@ export type Database = {
           html_content: string | null
           id: string
           opens_count: number | null
-          parish_id: string
+          site_id: string
           recipients_count: number | null
           scheduled_at: string | null
           sent_at: string | null
@@ -552,7 +552,7 @@ export type Database = {
           html_content?: string | null
           id?: string
           opens_count?: number | null
-          parish_id: string
+          site_id: string
           recipients_count?: number | null
           scheduled_at?: string | null
           sent_at?: string | null
@@ -568,7 +568,7 @@ export type Database = {
           html_content?: string | null
           id?: string
           opens_count?: number | null
-          parish_id?: string
+          site_id?: string
           recipients_count?: number | null
           scheduled_at?: string | null
           sent_at?: string | null
@@ -585,10 +585,10 @@ export type Database = {
             referencedColumns: ["id"]
           },
           {
-            foreignKeyName: "newsletter_campaigns_parish_id_fkey"
-            columns: ["parish_id"]
+            foreignKeyName: "newsletter_campaigns_site_id_fkey"
+            columns: ["site_id"]
             isOneToOne: false
-            referencedRelation: "parishes"
+            referencedRelation: "sites"
             referencedColumns: ["id"]
           },
         ]
@@ -603,7 +603,7 @@ export type Database = {
           id: string
           is_confirmed: boolean | null
           last_name: string | null
-          parish_id: string
+          site_id: string
           name: string | null
           source: string | null
           status: string | null
@@ -618,7 +618,7 @@ export type Database = {
           id?: string
           is_confirmed?: boolean | null
           last_name?: string | null
-          parish_id: string
+          site_id: string
           name?: string | null
           source?: string | null
           status?: string | null
@@ -633,7 +633,7 @@ export type Database = {
           id?: string
           is_confirmed?: boolean | null
           last_name?: string | null
-          parish_id?: string
+          site_id?: string
           name?: string | null
           source?: string | null
           status?: string | null
@@ -641,10 +641,10 @@ export type Database = {
         }
         Relationships: [
           {
-            foreignKeyName: "newsletter_subscribers_parish_id_fkey"
-            columns: ["parish_id"]
+            foreignKeyName: "newsletter_subscribers_site_id_fkey"
+            columns: ["site_id"]
             isOneToOne: false
-            referencedRelation: "parishes"
+            referencedRelation: "sites"
             referencedColumns: ["id"]
           },
         ]
@@ -662,7 +662,7 @@ export type Database = {
           is_published: boolean | null
           meta_description: string | null
           meta_title: string | null
-          parish_id: string
+          site_id: string
           published_at: string | null
           slug: string
           title: string
@@ -680,7 +680,7 @@ export type Database = {
           is_published?: boolean | null
           meta_description?: string | null
           meta_title?: string | null
-          parish_id: string
+          site_id: string
           published_at?: string | null
           slug: string
           title: string
@@ -698,7 +698,7 @@ export type Database = {
           is_published?: boolean | null
           meta_description?: string | null
           meta_title?: string | null
-          parish_id?: string
+          site_id?: string
           published_at?: string | null
           slug?: string
           title?: string
@@ -713,15 +713,15 @@ export type Database = {
             referencedColumns: ["id"]
           },
           {
-            foreignKeyName: "pages_parish_id_fkey"
-            columns: ["parish_id"]
+            foreignKeyName: "pages_site_id_fkey"
+            columns: ["site_id"]
             isOneToOne: false
-            referencedRelation: "parishes"
+            referencedRelation: "sites"
             referencedColumns: ["id"]
           },
         ]
       }
-      parish_schedules: {
+      site_schedules: {
         Row: {
           audio_url: string | null
           content: Json
@@ -733,7 +733,7 @@ export type Database = {
           is_active: boolean | null
           meta_description: string | null
           meta_title: string | null
-          parish_id: string
+          site_id: string
           title: string
           translations: Json | null
           type: string
@@ -750,7 +750,7 @@ export type Database = {
           is_active?: boolean | null
           meta_description?: string | null
           meta_title?: string | null
-          parish_id: string
+          site_id: string
           title: string
           translations?: Json | null
           type: string
@@ -767,7 +767,7 @@ export type Database = {
           is_active?: boolean | null
           meta_description?: string | null
           meta_title?: string | null
-          parish_id?: string
+          site_id?: string
           title?: string
           translations?: Json | null
           type?: string
@@ -775,15 +775,15 @@ export type Database = {
         }
         Relationships: [
           {
-            foreignKeyName: "parish_schedules_parish_id_fkey"
-            columns: ["parish_id"]
+            foreignKeyName: "site_schedules_site_id_fkey"
+            columns: ["site_id"]
             isOneToOne: false
-            referencedRelation: "parishes"
+            referencedRelation: "sites"
             referencedColumns: ["id"]
           },
         ]
       },
-      parish_leads: {
+      site_leads: {
         Row: {
           added_by: string
           assigned_to: string | null
@@ -852,14 +852,14 @@ export type Database = {
         }
         Relationships: [
           {
-            foreignKeyName: "parish_leads_added_by_fkey"
+            foreignKeyName: "site_leads_added_by_fkey"
             columns: ["added_by"]
             isOneToOne: false
             referencedRelation: "profiles"
             referencedColumns: ["id"]
           },
           {
-            foreignKeyName: "parish_leads_assigned_to_fkey"
+            foreignKeyName: "site_leads_assigned_to_fkey"
             columns: ["assigned_to"]
             isOneToOne: false
             referencedRelation: "profiles"
@@ -867,7 +867,7 @@ export type Database = {
           },
         ]
       }
-      parish_lead_contacts: {
+      site_lead_contacts: {
         Row: {
           contacted_at: string
           contacted_by: string
@@ -912,17 +912,17 @@ export type Database = {
         }
         Relationships: [
           {
-            foreignKeyName: "parish_lead_contacts_contacted_by_fkey"
+            foreignKeyName: "site_lead_contacts_contacted_by_fkey"
             columns: ["contacted_by"]
             isOneToOne: false
             referencedRelation: "profiles"
             referencedColumns: ["id"]
           },
           {
-            foreignKeyName: "parish_lead_contacts_lead_id_fkey"
+            foreignKeyName: "site_lead_contacts_lead_id_fkey"
             columns: ["lead_id"]
             isOneToOne: false
-            referencedRelation: "parish_leads"
+            referencedRelation: "site_leads"
             referencedColumns: ["id"]
           },
         ]
@@ -965,7 +965,7 @@ export type Database = {
           },
         ]
       },
-      parishes: {
+      sites: {
         Row: {
           active_modules: Database["public"]["Enums"]["module_type"][] | null
           address: Json | null
@@ -1103,7 +1103,7 @@ export type Database = {
         }
         Relationships: [
           {
-            foreignKeyName: "parishes_diocese_id_fkey"
+            foreignKeyName: "sites_diocese_id_fkey"
             columns: ["diocese_id"]
             isOneToOne: false
             referencedRelation: "dioceses"
@@ -1123,7 +1123,7 @@ export type Database = {
           id: string
           meta_description: string | null
           meta_title: string | null
-          parish_id: string
+          site_id: string
           published_at: string | null
           slug: string
           status: Database["public"]["Enums"]["post_status"] | null
@@ -1144,7 +1144,7 @@ export type Database = {
           id?: string
           meta_description?: string | null
           meta_title?: string | null
-          parish_id: string
+          site_id: string
           published_at?: string | null
           slug: string
           status?: Database["public"]["Enums"]["post_status"] | null
@@ -1165,7 +1165,7 @@ export type Database = {
           id?: string
           meta_description?: string | null
           meta_title?: string | null
-          parish_id?: string
+          site_id?: string
           published_at?: string | null
           slug?: string
           status?: Database["public"]["Enums"]["post_status"] | null
@@ -1184,10 +1184,10 @@ export type Database = {
             referencedColumns: ["id"]
           },
           {
-            foreignKeyName: "posts_parish_id_fkey"
-            columns: ["parish_id"]
+            foreignKeyName: "posts_site_id_fkey"
+            columns: ["site_id"]
             isOneToOne: false
-            referencedRelation: "parishes"
+            referencedRelation: "sites"
             referencedColumns: ["id"]
           },
         ]
@@ -1205,7 +1205,7 @@ export type Database = {
           id: string
           last_name: string
           origin_place: string | null
-          parish_id: string
+          site_id: string
           presbyterate_date: string | null
           presbyterate_place: string | null
           title: string | null
@@ -1223,7 +1223,7 @@ export type Database = {
           id?: string
           last_name: string
           origin_place?: string | null
-          parish_id: string
+          site_id: string
           presbyterate_date?: string | null
           presbyterate_place?: string | null
           title?: string | null
@@ -1241,7 +1241,7 @@ export type Database = {
           id?: string
           last_name?: string
           origin_place?: string | null
-          parish_id?: string
+          site_id?: string
           presbyterate_date?: string | null
           presbyterate_place?: string | null
           title?: string | null
@@ -1249,10 +1249,10 @@ export type Database = {
         }
         Relationships: [
           {
-            foreignKeyName: "priests_parish_id_fkey"
-            columns: ["parish_id"]
+            foreignKeyName: "priests_site_id_fkey"
+            columns: ["site_id"]
             isOneToOne: false
-            referencedRelation: "parishes"
+            referencedRelation: "sites"
             referencedColumns: ["id"]
           },
         ]
@@ -1265,7 +1265,7 @@ export type Database = {
           first_name: string | null
           id: string
           last_name: string | null
-          parish_id: string | null
+          site_id: string | null
           phone: string | null
           role: Database["public"]["Enums"]["user_role"] | null
           settings: Json | null
@@ -1278,7 +1278,7 @@ export type Database = {
           first_name?: string | null
           id: string
           last_name?: string | null
-          parish_id?: string | null
+          site_id?: string | null
           phone?: string | null
           role?: Database["public"]["Enums"]["user_role"] | null
           settings?: Json | null
@@ -1291,7 +1291,7 @@ export type Database = {
           first_name?: string | null
           id?: string
           last_name?: string | null
-          parish_id?: string | null
+          site_id?: string | null
           phone?: string | null
           role?: Database["public"]["Enums"]["user_role"] | null
           settings?: Json | null
@@ -1299,10 +1299,10 @@ export type Database = {
         }
         Relationships: [
           {
-            foreignKeyName: "profiles_parish_id_fkey"
-            columns: ["parish_id"]
+            foreignKeyName: "profiles_site_id_fkey"
+            columns: ["site_id"]
             isOneToOne: false
-            referencedRelation: "parishes"
+            referencedRelation: "sites"
             referencedColumns: ["id"]
           },
         ]
@@ -1324,7 +1324,7 @@ export type Database = {
           documents: Json | null
           id: string
           notes: string | null
-          parish_id: string
+          site_id: string
           sacrament_type: Database["public"]["Enums"]["sacrament_type"]
           status: string | null
           updated_at: string | null
@@ -1346,7 +1346,7 @@ export type Database = {
           documents?: Json | null
           id?: string
           notes?: string | null
-          parish_id: string
+          site_id: string
           sacrament_type: Database["public"]["Enums"]["sacrament_type"]
           status?: string | null
           updated_at?: string | null
@@ -1368,7 +1368,7 @@ export type Database = {
           documents?: Json | null
           id?: string
           notes?: string | null
-          parish_id?: string
+          site_id?: string
           sacrament_type?: Database["public"]["Enums"]["sacrament_type"]
           status?: string | null
           updated_at?: string | null
@@ -1376,10 +1376,10 @@ export type Database = {
         }
         Relationships: [
           {
-            foreignKeyName: "sacrament_registrations_parish_id_fkey"
-            columns: ["parish_id"]
+            foreignKeyName: "sacrament_registrations_site_id_fkey"
+            columns: ["site_id"]
             isOneToOne: false
-            referencedRelation: "parishes"
+            referencedRelation: "sites"
             referencedColumns: ["id"]
           },
         ]
@@ -1399,7 +1399,7 @@ export type Database = {
           is_active: boolean | null
           meta_description: string | null
           meta_title: string | null
-          parish_id: string
+          site_id: string
           title: string
           translations: Json | null
           type: Database["public"]["Enums"]["sacrament_type"]
@@ -1419,7 +1419,7 @@ export type Database = {
           is_active?: boolean | null
           meta_description?: string | null
           meta_title?: string | null
-          parish_id: string
+          site_id: string
           title: string
           translations?: Json | null
           type: Database["public"]["Enums"]["sacrament_type"]
@@ -1439,7 +1439,7 @@ export type Database = {
           is_active?: boolean | null
           meta_description?: string | null
           meta_title?: string | null
-          parish_id?: string
+          site_id?: string
           title?: string
           translations?: Json | null
           type?: Database["public"]["Enums"]["sacrament_type"]
@@ -1447,10 +1447,10 @@ export type Database = {
         }
         Relationships: [
           {
-            foreignKeyName: "sacraments_parish_id_fkey"
-            columns: ["parish_id"]
+            foreignKeyName: "sacraments_site_id_fkey"
+            columns: ["site_id"]
             isOneToOne: false
-            referencedRelation: "parishes"
+            referencedRelation: "sites"
             referencedColumns: ["id"]
           },
         ]
@@ -1465,7 +1465,7 @@ export type Database = {
           interests: string[] | null
           last_name: string
           notes: string | null
-          parish_id: string
+          site_id: string
           phone: string | null
           profile_id: string | null
           skills: string | null
@@ -1481,7 +1481,7 @@ export type Database = {
           interests?: string[] | null
           last_name: string
           notes?: string | null
-          parish_id: string
+          site_id: string
           phone?: string | null
           profile_id?: string | null
           skills?: string | null
@@ -1497,7 +1497,7 @@ export type Database = {
           interests?: string[] | null
           last_name?: string
           notes?: string | null
-          parish_id?: string
+          site_id?: string
           phone?: string | null
           profile_id?: string | null
           skills?: string | null
@@ -1506,10 +1506,10 @@ export type Database = {
         }
         Relationships: [
           {
-            foreignKeyName: "volunteers_parish_id_fkey"
-            columns: ["parish_id"]
+            foreignKeyName: "volunteers_site_id_fkey"
+            columns: ["site_id"]
             isOneToOne: false
-            referencedRelation: "parishes"
+            referencedRelation: "sites"
             referencedColumns: ["id"]
           },
           {
@@ -1526,13 +1526,13 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      belongs_to_parish: { Args: { check_parish_id: string }; Returns: boolean }
+      belongs_to_site: { Args: { check_site_id: string }; Returns: boolean }
       debug_role_check: { Args: never; Returns: string }
       decrement_ai_credits: {
-        Args: { amount: number; parish_id: string }
+        Args: { amount: number; site_id: string }
         Returns: undefined
       }
-      get_user_parish_id: { Args: never; Returns: string }
+      get_user_site_id: { Args: never; Returns: string }
       get_user_role: {
         Args: never
         Returns: Database["public"]["Enums"]["user_role"]
@@ -1542,7 +1542,7 @@ export type Database = {
         Returns: boolean
       }
       increment_storage_used: {
-        Args: { amount: number; parish_id: string }
+        Args: { amount: number; site_id: string }
         Returns: undefined
       }
       is_superadmin: { Args: never; Returns: boolean }

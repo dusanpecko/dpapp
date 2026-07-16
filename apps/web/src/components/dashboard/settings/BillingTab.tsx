@@ -12,7 +12,7 @@ import { useSearchParams } from 'next/navigation'
 import { Progress } from '../../ui/progress'
 
 interface BillingTabProps {
-    parishId: string
+    siteId: string
     initialData: any // BillingInfoData
     subscriptionTier: string
     usageData?: {
@@ -21,7 +21,7 @@ interface BillingTabProps {
     }
 }
 
-export function BillingTab({ parishId, initialData, subscriptionTier, usageData = { storageUsed: 0, aiCredits: 0 } }: BillingTabProps) {
+export function BillingTab({ siteId, initialData, subscriptionTier, usageData = { storageUsed: 0, aiCredits: 0 } }: BillingTabProps) {
     const [isLoading, setIsLoading] = useState<string | null>(null)
     const [interval] = useState<'yearly'>('yearly') // Fixed to yearly
     const searchParams = useSearchParams()

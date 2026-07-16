@@ -6,7 +6,7 @@ export async function POST(request: Request) {
     const formData = await request.formData()
     const email = String(formData.get('email'))
     const password = String(formData.get('password'))
-    const parishName = String(formData.get('parishName'))
+    const siteName = String(formData.get('siteName'))
     const firstName = String(formData.get('firstName'))
     const lastName = String(formData.get('lastName'))
 
@@ -30,7 +30,7 @@ export async function POST(request: Request) {
     }
 
     // 2. Ak zadal názov farnosti, vytvoríme farnosť (toto by malo byť v transakcii alebo triggeri, 
-    // ale pre jednoduchosť zatiaľ takto. Ideálne by sa parish vytvoril až po verifikácii emailu)
+    // ale pre jednoduchosť zatiaľ takto. Ideálne by sa site vytvoril až po verifikácii emailu)
     // Zatiaľ to necháme na manuálne vytvorenie v dashboarde, alebo to pridáme neskôr.
     // Pre MVP stačí registrácia usera.
 

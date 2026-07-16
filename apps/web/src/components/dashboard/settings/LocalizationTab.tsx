@@ -8,7 +8,7 @@ import { type LocaleInfoData } from '@/app/dashboard/settings/schemas'
 import { Label } from '@/components/ui/label'
 
 interface LocalizationTabProps {
-    parishId: string
+    siteId: string
     initialData: LocaleInfoData
 }
 
@@ -23,7 +23,7 @@ const TIMEZONES = [
     'America/New_York',
 ]
 
-export function LocalizationTab({ parishId, initialData }: LocalizationTabProps) {
+export function LocalizationTab({ siteId, initialData }: LocalizationTabProps) {
     const [isLoading, setIsLoading] = useState(false)
     const [success, setSuccess] = useState(false)
     const [error, setError] = useState<string | null>(null)
@@ -40,7 +40,7 @@ export function LocalizationTab({ parishId, initialData }: LocalizationTabProps)
         }
 
         try {
-            const res = await updateLocaleInfo(parishId, data)
+            const res = await updateLocaleInfo(siteId, data)
             if (res.error) {
                 setError(res.error)
             } else {

@@ -20,7 +20,7 @@ export async function getUsersList() {
         throw new Error('Unauthorized')
     }
 
-    // 2. Fetch users with parish data
+    // 2. Fetch users with site data
     const { data: users, error } = await supabase
         .from('profiles')
         .select(`
@@ -30,7 +30,7 @@ export async function getUsersList() {
             last_name,
             role,
             created_at,
-            parish:parishes (
+            site:sites (
                 id,
                 name,
                 city:address->>city

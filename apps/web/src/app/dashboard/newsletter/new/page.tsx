@@ -10,13 +10,13 @@ export default async function NewCampaignPage() {
 
     const { data: profile } = await supabase
         .from('profiles')
-        .select('parish_id')
+        .select('site_id')
         .eq('id', user.id)
         .single()
 
-    const parishId = (profile as any)?.parish_id
+    const siteId = (profile as any)?.site_id
 
-    if (!parishId) {
+    if (!siteId) {
         return <div>Chyba: Farnosť nenájdená</div>
     }
 
@@ -29,7 +29,7 @@ export default async function NewCampaignPage() {
                 </p>
             </div>
 
-            <NewCampaignForm parishId={parishId} />
+            <NewCampaignForm siteId={siteId} />
         </div>
     )
 }

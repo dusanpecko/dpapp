@@ -34,7 +34,7 @@ export function EventRowActions({ event }: EventRowActionsProps) {
     const handleDelete = async () => {
         setIsDeleting(true)
         try {
-            const res = await deleteEvent(event.id, event.parish_id)
+            const res = await deleteEvent(event.id, event.site_id)
             if (res.error) {
                 toast.error(res.error)
             } else {

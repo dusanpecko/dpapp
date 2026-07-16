@@ -6,12 +6,12 @@ import { Button } from '@/components/ui/button'
 import { Loader2, Mail, CheckCircle2 } from 'lucide-react'
 
 interface NewsletterSubscribeProps {
-    parishId: string
+    siteId: string
     variant?: 'default' | 'minimal' | 'card'
     primaryColor?: string
 }
 
-export function NewsletterSubscribe({ parishId, variant = 'default', primaryColor }: NewsletterSubscribeProps) {
+export function NewsletterSubscribe({ siteId, variant = 'default', primaryColor }: NewsletterSubscribeProps) {
     const [email, setEmail] = useState('')
     const [isLoading, setIsLoading] = useState(false)
     const [status, setStatus] = useState<'idle' | 'success' | 'error'>('idle')
@@ -26,7 +26,7 @@ export function NewsletterSubscribe({ parishId, variant = 'default', primaryColo
             const res = await fetch('/api/newsletter/subscribe', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ email, parishId }),
+                body: JSON.stringify({ email, siteId }),
             })
 
             const data = await res.json()

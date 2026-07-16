@@ -3,7 +3,7 @@
 import { createClient } from '@/lib/supabase/server'
 import { revalidatePath } from 'next/cache'
 
-export async function getParishData(parishId: string) {
+export async function getSiteData(siteId: string) {
     const supabase = await createClient()
     const { data: { user } } = await supabase.auth.getUser()
 
@@ -26,16 +26,16 @@ export async function getParishData(parishId: string) {
     }
 
     const { data, error } = await supabase
-        .from('parishes')
+        .from('sites')
         .select('*')
-        .eq('id', parishId)
+        .eq('id', siteId)
         .single()
 
     if (error) throw error
     return data
 }
 
-export async function updateParishSubscription(parishId: string, data: {
+export async function updateSiteSubscription(siteId: string, data: {
     subscription_tier: string
     subscription_active: boolean
     subscription_period_start: string | null
@@ -43,7 +43,7 @@ export async function updateParishSubscription(parishId: string, data: {
 }) {
     const supabase = await createClient()
 
-    // Auth check implied by getParishData pattern, but explicit here for safety
+    // Auth check implied by getSiteData pattern, but explicit here for safety
     const { data: { user } } = await supabase.auth.getUser()
     if (!user) throw new Error('Unauthorized')
     const { data: profile, error: profileError } = await supabase
@@ -65,14 +65,14 @@ export async function updateParishSubscription(parishId: string, data: {
     }
 
     const { error } = await supabase
-        .from('parishes')
+        .from('sites')
         .update({
             subscription_tier: data.subscription_tier,
             subscription_active: data.subscription_active,
             subscription_period_start: data.subscription_period_start,
             subscription_period_end: data.subscription_period_end
         })
-        .eq('id', parishId)
+        .eq('id', siteId)
 
     if (error) {
         console.error('Update subscription error:', error)
@@ -83,7 +83,7 @@ export async function updateParishSubscription(parishId: string, data: {
     return { success: true }
 }
 
-export async function updateParishBilling(parishId: string, data: {
+export async function updateSiteBilling(siteId: string, data: {
     bank_account_number: string
     ico: string
     dic: string
@@ -102,14 +102,14 @@ export async function updateParishBilling(parishId: string, data: {
     if (userRole !== 'superadmin') throw new Error('Unauthorized')
 
     const { error } = await supabase
-        .from('parishes')
+        .from('sites')
         .update({
             bank_account_number: data.bank_account_number,
             ico: data.ico,
             dic: data.dic,
             ...(data.address ? { address: data.address } : {})
         })
-        .eq('id', parishId)
+        .eq('id', siteId)
 
     if (error) {
         console.error('Update billing error:', error)

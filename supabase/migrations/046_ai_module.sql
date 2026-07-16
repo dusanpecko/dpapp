@@ -4,7 +4,7 @@ CREATE EXTENSION IF NOT EXISTS vector;
 -- Create ai_documents table
 CREATE TABLE IF NOT EXISTS ai_documents (
     id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
-    parish_id UUID REFERENCES parishes(id) ON DELETE CASCADE,
+    site_id UUID REFERENCES sites(id) ON DELETE CASCADE,
     content TEXT NOT NULL,
     metadata JSONB DEFAULT '{}'::jsonb,
     embedding vector(1536), -- OpenAI text-embedding-3-small dimensions
@@ -16,14 +16,14 @@ ALTER TABLE ai_documents ENABLE ROW LEVEL SECURITY;
 
 -- Policies for ai_documents
 
--- Admins can view/insert/delete docs for their own parish
-CREATE POLICY "Parish admins can manage their own documents"
+-- Admins can view/insert/delete docs for their own site
+CREATE POLICY "Site admins can manage their own documents"
 ON ai_documents
 USING (
     EXISTS (
         SELECT 1 FROM profiles
         WHERE profiles.id = auth.uid()
-        AND profiles.parish_id = ai_documents.parish_id
+        AND profiles.site_id = ai_documents.site_id
         AND (profiles.role::text IN ('admin', 'editor', 'owner'))
     )
 )
@@ -31,7 +31,7 @@ WITH CHECK (
     EXISTS (
         SELECT 1 FROM profiles
         WHERE profiles.id = auth.uid()
-        AND profiles.parish_id = ai_documents.parish_id
+        AND profiles.site_id = ai_documents.site_id
         AND (profiles.role::text IN ('admin', 'editor', 'owner'))
     )
 );
@@ -41,7 +41,7 @@ CREATE OR REPLACE FUNCTION match_documents (
   query_embedding vector(1536),
   match_threshold float,
   match_count int,
-  filter_parish_id uuid
+  filter_site_id uuid
 )
 returns table (
   id uuid,
@@ -60,7 +60,7 @@ begin
     1 - (ai_documents.embedding <=> query_embedding) as similarity
   from ai_documents
   where 1 - (ai_documents.embedding <=> query_embedding) > match_threshold
-  and ai_documents.parish_id = filter_parish_id
+  and ai_documents.site_id = filter_site_id
   order by ai_documents.embedding <=> query_embedding
   limit match_count;
 end;

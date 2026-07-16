@@ -11,12 +11,12 @@ import { TIER_CONFIG } from '@/lib/config/subscriptions'
 import { toggleModule } from '@/app/dashboard/settings/actions'
 
 interface ReservationsTabProps {
-    parishId: string
+    siteId: string
     activeModules: string[]
     subscriptionTier: string
 }
 
-export function ReservationsTab({ parishId, activeModules, subscriptionTier }: ReservationsTabProps) {
+export function ReservationsTab({ siteId, activeModules, subscriptionTier }: ReservationsTabProps) {
     const featureEnabled = TIER_CONFIG[subscriptionTier as keyof typeof TIER_CONFIG]?.features?.reservations ?? false
     const isModuleActive = activeModules.includes('reservations')
     const [isPending, startTransition] = useTransition()
@@ -53,7 +53,7 @@ export function ReservationsTab({ parishId, activeModules, subscriptionTier }: R
 
     const handleToggle = async (checked: boolean) => {
         startTransition(async () => {
-            await toggleModule(parishId, 'reservations', checked)
+            await toggleModule(siteId, 'reservations', checked)
         })
     }
 

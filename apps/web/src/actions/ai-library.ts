@@ -20,9 +20,9 @@ export async function processAndIndexDocument(formData: FormData) {
     }
 
     const file = formData.get('file') as File
-    const parishId = formData.get('parishId') as string
+    const siteId = formData.get('siteId') as string
 
-    if (!file || !parishId) {
+    if (!file || !siteId) {
         return { error: 'Chýba súbor alebo ID farnosti.' }
     }
 
@@ -53,7 +53,7 @@ export async function processAndIndexDocument(formData: FormData) {
             return { error: 'Nepodarilo sa extrahovať text zo súboru.' }
         }
 
-        return await indexText(parishId, text, file.name)
+        return await indexText(siteId, text, file.name)
 
     } catch (error) {
         console.error('Processing error:', error)
@@ -61,7 +61,7 @@ export async function processAndIndexDocument(formData: FormData) {
     }
 }
 
-export async function indexText(parishId: string, text: string, sourceName: string) {
+export async function indexText(siteId: string, text: string, sourceName: string) {
     // 0. Estimate credits (1 token per 4 chars approx)
     const estimatedTokens = Math.ceil(text.length / 4)
     const cost = estimatedTokens * INPUT_TOKEN_COST
@@ -87,7 +87,7 @@ export async function indexText(parishId: string, text: string, sourceName: stri
             const embedding = embeddingResponse.data[0].embedding
 
             rowsToInsert.push({
-                parish_id: parishId,
+                site_id: siteId,
                 content: chunk.pageContent,
                 embedding,
                 metadata: {
@@ -103,7 +103,7 @@ export async function indexText(parishId: string, text: string, sourceName: stri
         const { error: deleteError } = await (supabase as any)
             .from('ai_documents')
             .delete()
-            .eq('parish_id', parishId)
+            .eq('site_id', siteId)
             .filter('metadata->>source', 'eq', sourceName)
 
         if (deleteError) {
@@ -122,7 +122,7 @@ export async function indexText(parishId: string, text: string, sourceName: stri
         }
 
         // 4. Deduct Credits
-        await deductAICredits(supabase, parishId, cost)
+        await deductAICredits(supabase, siteId, cost)
 
         revalidatePath('/dashboard/ai-builder/library')
         return { success: true, chunksCount: rowsToInsert.length }
@@ -133,14 +133,14 @@ export async function indexText(parishId: string, text: string, sourceName: stri
     }
 }
 
-export async function getLibraryFiles(parishId: string) {
+export async function getLibraryFiles(siteId: string) {
     const supabase = await createClient()
 
     // Using simple query + in-memory deduplication to find unique files
     const { data, error } = await (supabase as any)
         .from('ai_documents')
         .select('metadata, created_at')
-        .eq('parish_id', parishId)
+        .eq('site_id', siteId)
         .order('created_at', { ascending: false })
 
     if (error) {
@@ -163,7 +163,7 @@ export async function getLibraryFiles(parishId: string) {
     return Array.from(files.values())
 }
 
-export async function deleteDocument(parishId: string, fileName: string) {
+export async function deleteDocument(siteId: string, fileName: string) {
     const supabase = await createClient()
 
     // PREMIUM CHECK
@@ -174,7 +174,7 @@ export async function deleteDocument(parishId: string, fileName: string) {
     const { error } = await (supabase as any)
         .from('ai_documents')
         .delete()
-        .eq('parish_id', parishId)
+        .eq('site_id', siteId)
         .filter('metadata->>source', 'eq', fileName)
 
     if (error) {

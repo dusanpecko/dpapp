@@ -1,7 +1,7 @@
 "use client"
 
 import { useState } from 'react'
-import { AdorationSlot, AdorationRegistration, initializeParishAdoration, toggleSlotActivity, updateRegistrationStatus } from '@/actions/adoration'
+import { AdorationSlot, AdorationRegistration, initializeSiteAdoration, toggleSlotActivity, updateRegistrationStatus } from '@/actions/adoration'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
@@ -12,17 +12,17 @@ import { AdorationGrid } from './AdorationGrid'
 import { AdorationSettings } from './AdorationSettings'
 
 interface AdorationManagerProps {
-    parishId: string
+    siteId: string
     initialSlots: AdorationSlot[]
 }
 
-export function AdorationManager({ parishId, initialSlots }: AdorationManagerProps) {
+export function AdorationManager({ siteId, initialSlots }: AdorationManagerProps) {
     const [slots, setSlots] = useState<AdorationSlot[]>(initialSlots)
     const [isInitializing, setIsInitializing] = useState(false)
 
     const handleInitialize = async () => {
         setIsInitializing(true)
-        const res = await initializeParishAdoration(parishId)
+        const res = await initializeSiteAdoration(siteId)
         if (res.success) {
             toast.success('Mriežka bola úspešne inicializovaná')
             window.location.reload()
@@ -165,7 +165,7 @@ export function AdorationManager({ parishId, initialSlots }: AdorationManagerPro
 
                 <TabsContent value="settings" className="mt-0 outline-none">
                     <AdorationSettings
-                        parishId={parishId}
+                        siteId={siteId}
                         initialSlots={slots}
                         onUpdate={() => window.location.reload()}
                     />

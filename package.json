@@ -1,5 +1,5 @@
 {
-    "name": "parochia-monorepo",
+    "name": "dpapp-monorepo",
     "private": true,
     "scripts": {
         "build": "turbo build",

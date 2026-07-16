@@ -16,14 +16,14 @@ import {
 import { format } from 'date-fns'
 import { sk } from 'date-fns/locale'
 
-export default async function ParishesPage(props: {
+export default async function SitesPage(props: {
     searchParams: Promise<{ q?: string }>
 }) {
     const searchParams = await props.searchParams
     const supabase = await createClient()
 
     let query = supabase
-        .from('parishes')
+        .from('sites')
         .select('*')
         .order('created_at', { ascending: false })
 
@@ -31,7 +31,7 @@ export default async function ParishesPage(props: {
         query = query.ilike('name', `%${searchParams.q}%`)
     }
 
-    const { data: parishes } = await query
+    const { data: sites } = await query
 
     return (
         <div className="space-y-6">
@@ -72,35 +72,35 @@ export default async function ParishesPage(props: {
                             </TableRow>
                         </TableHeader>
                         <TableBody>
-                            {parishes?.map((parish) => {
-                                const address = parish.address as any
+                            {sites?.map((site) => {
+                                const address = site.address as any
                                 return (
-                                    <TableRow key={parish.id}>
+                                    <TableRow key={site.id}>
                                         <TableCell className="font-medium">
-                                            {parish.name}
+                                            {site.name}
                                         </TableCell>
                                         <TableCell>
                                             <div>{address?.city || '-'}</div>
                                             <div className="text-xs text-muted-foreground">{address?.street}</div>
                                         </TableCell>
                                         <TableCell>
-                                            {parish.diocese || '-'}
+                                            {site.diocese || '-'}
                                         </TableCell>
                                         <TableCell>
-                                            {parish.email || '-'}
+                                            {site.email || '-'}
                                         </TableCell>
                                         <TableCell>
-                                            <Badge variant={parish.is_active ? 'default' : 'secondary'}>
-                                                {parish.is_active ? 'Aktívna' : 'Neaktívna'}
+                                            <Badge variant={site.is_active ? 'default' : 'secondary'}>
+                                                {site.is_active ? 'Aktívna' : 'Neaktívna'}
                                             </Badge>
                                         </TableCell>
                                         <TableCell className="text-muted-foreground text-sm">
-                                            {parish.created_at ? format(new Date(parish.created_at), 'd. MMMM yyyy', { locale: sk }) : '-'}
+                                            {site.created_at ? format(new Date(site.created_at), 'd. MMMM yyyy', { locale: sk }) : '-'}
                                         </TableCell>
                                     </TableRow>
                                 )
                             })}
-                            {parishes?.length === 0 && (
+                            {sites?.length === 0 && (
                                 <TableRow>
                                     <TableCell colSpan={6} className="text-center py-8 text-muted-foreground">
                                         Žiadne farnosti sa nenašli.

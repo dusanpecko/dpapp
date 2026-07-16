@@ -14,7 +14,7 @@ import { Switch } from '@/components/ui/switch'
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
-export default function PriestsClient({ priests, parishId }: { priests: any[], parishId: string }) {
+export default function PriestsClient({ priests, siteId }: { priests: any[], siteId: string }) {
     const { toast } = useToast()
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     const [editingPriest, setEditingPriest] = useState<any>(null)
@@ -68,7 +68,7 @@ export default function PriestsClient({ priests, parishId }: { priests: any[], p
                 toast({ title: 'Údaje aktualizované' })
             } else {
                 const res = await createPriest({
-                    parish_id: parishId,
+                    site_id: siteId,
                     name,
                     title,
                     email,

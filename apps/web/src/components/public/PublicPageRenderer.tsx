@@ -32,15 +32,15 @@ interface PublicPageRendererProps {
         }
         layout: string
     }
-    parish: {
+    site: {
         id: string
         name: string
         settings: any
     }
 }
 
-export async function PublicPageRenderer({ page, parish }: PublicPageRendererProps) {
-    const theme = parish.settings?.theme || {
+export async function PublicPageRenderer({ page, site }: PublicPageRendererProps) {
+    const theme = site.settings?.theme || {
         primaryColor: '#7b2b3a',
         secondaryColor: '#FAF9F6',
         primaryFont: 'Inter',
@@ -69,7 +69,7 @@ export async function PublicPageRenderer({ page, parish }: PublicPageRendererPro
     const { data: sacramentsData } = await supabase
         .from('sacraments')
         .select('*')
-        .eq('parish_id', parish.id)
+        .eq('site_id', site.id)
         .eq('is_active', true)
         .order('type', { ascending: true })
 
@@ -79,7 +79,7 @@ export async function PublicPageRenderer({ page, parish }: PublicPageRendererPro
     const { data: announcementsData } = await supabase
         .from('posts')
         .select('*')
-        .eq('parish_id', parish.id)
+        .eq('site_id', site.id)
         .eq('type', 'announcement')
         .eq('status', 'published')
         .order('published_at', { ascending: false })
@@ -92,7 +92,7 @@ export async function PublicPageRenderer({ page, parish }: PublicPageRendererPro
     const { data: newsData } = await supabase
         .from('posts')
         .select('*')
-        .eq('parish_id', parish.id)
+        .eq('site_id', site.id)
         .eq('type', 'news')
         .eq('status', 'published')
         .order('published_at', { ascending: false })
@@ -105,17 +105,17 @@ export async function PublicPageRenderer({ page, parish }: PublicPageRendererPro
     const { data: massesData } = await supabase
         .from('masses')
         .select('*')
-        .eq('parish_id', parish.id)
+        .eq('site_id', site.id)
         .order('day_of_week', { ascending: true })
         .order('time', { ascending: true })
 
     const masses = massesData || []
 
-    // 5. Fetch Parish Schedules (Rich Text)
+    // 5. Fetch Site Schedules (Rich Text)
     const { data: schedulesData } = await supabase
-        .from('parish_schedules')
+        .from('site_schedules')
         .select('*')
-        .eq('parish_id', parish.id)
+        .eq('site_id', site.id)
         .eq('is_active', true)
 
     const schedules = schedulesData || []
@@ -125,11 +125,11 @@ export async function PublicPageRenderer({ page, parish }: PublicPageRendererPro
 
     // 6. Fetch Adoration Slots if needed
     const hasAdoration = page.content?.sections?.some(s => s.type === 'adoration')
-    const adorationSlots = hasAdoration ? await getAdorationGrid(parish.id) : []
+    const adorationSlots = hasAdoration ? await getAdorationGrid(site.id) : []
 
     // 7. Fetch Intentions if needed
     const hasPrayerWall = page.content?.sections?.some(s => s.type === 'prayer_wall')
-    const intentions = hasPrayerWall ? await getIntentions(parish.id) : []
+    const intentions = hasPrayerWall ? await getIntentions(site.id) : []
 
     // 8. Get current user for interactive features
     const { data: { user: currentUser } } = await supabase.auth.getUser()
@@ -199,7 +199,7 @@ export async function PublicPageRenderer({ page, parish }: PublicPageRendererPro
                                         fontSize: sContent.subtitleSize ? `${sContent.subtitleSize}rem` : undefined
                                     }}
                                 >
-                                    {sContent.subtitle || parish.name}
+                                    {sContent.subtitle || site.name}
                                 </p>
                                 <div className="pt-10 flex flex-col md:flex-row gap-4 justify-center items-center">
                                     <a
@@ -314,7 +314,7 @@ export async function PublicPageRenderer({ page, parish }: PublicPageRendererPro
                 }
 
                 // 7. Schedule Section (Mass Times)
-                if (section.type === 'mass_times' || section.type === 'parish_schedule') {
+                if (section.type === 'mass_times' || section.type === 'site_schedule') {
                     return (
                         <ScheduleSection
                             key={section.id}
@@ -379,9 +379,9 @@ export async function PublicPageRenderer({ page, parish }: PublicPageRendererPro
                             key={section.id}
                             title={sContent.title || 'Možnosti podpory'}
                             description={sContent.description}
-                            iban={sContent.iban || parish.settings?.iban}
-                            bic={sContent.bic || parish.settings?.bic}
-                            bankName={sContent.bankName || parish.settings?.bankName}
+                            iban={sContent.iban || site.settings?.iban}
+                            bic={sContent.bic || site.settings?.bic}
+                            bankName={sContent.bankName || site.settings?.bankName}
                             qrCodeUrl={sContent.qrCodeUrl}
                             theme={theme}
                             background={sectionBg}
@@ -396,7 +396,7 @@ export async function PublicPageRenderer({ page, parish }: PublicPageRendererPro
                             key={section.id}
                             title={sContent.title}
                             subtitle={sContent.subtitle}
-                            parishId={parish.id}
+                            siteId={site.id}
                             theme={theme}
                             background={sectionBg}
                         />
@@ -409,7 +409,7 @@ export async function PublicPageRenderer({ page, parish }: PublicPageRendererPro
                     return (
                         <ReservationSection
                             key={section.id}
-                            parishId={parish.id}
+                            siteId={site.id}
                             title={sContent.title}
                             description={sContent.description}
                             typeId={isSpecificMode ? sContent.typeId : undefined}
@@ -426,7 +426,7 @@ export async function PublicPageRenderer({ page, parish }: PublicPageRendererPro
                     return (
                         <PublicAdorationSection
                             key={section.id}
-                            parishId={parish.id}
+                            siteId={site.id}
                             title={sContent.title}
                             description={sContent.description}
                             slots={adorationSlots}
@@ -478,7 +478,7 @@ export async function PublicPageRenderer({ page, parish }: PublicPageRendererPro
                             style={{ backgroundColor: sectionBg || 'white' }}
                         >
                             <PrayerWall
-                                parishId={parish.id}
+                                siteId={site.id}
                                 initialIntentions={intentions as any[]}
                                 userId={currentUser?.id}
                                 title={sContent.title || 'Modlitbová stena'}

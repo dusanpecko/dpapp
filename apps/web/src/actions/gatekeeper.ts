@@ -11,16 +11,16 @@ export async function verifyPremiumAccess(supabase: SupabaseClient) {
 
     const { data: profile } = await supabase
         .from('profiles')
-        .select('parish_id, parish:parishes(subscription_tier)')
+        .select('site_id, site:sites(subscription_tier)')
         .eq('id', user.id)
         .single()
 
-    if (!profile?.parish) {
-        return { authorized: false, error: 'Parish not found' }
+    if (!profile?.site) {
+        return { authorized: false, error: 'Site not found' }
     }
 
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    const tier = (profile.parish as any).subscription_tier
+    const tier = (profile.site as any).subscription_tier
 
     // Check if tier is PREMIUM
     if (tier !== SUBSCRIPTION_TIERS.PREMIUM) {
@@ -31,18 +31,18 @@ export async function verifyPremiumAccess(supabase: SupabaseClient) {
         }
     }
 
-    return { authorized: true, parishId: profile.parish_id }
+    return { authorized: true, siteId: profile.site_id }
 }
 
 /**
  * Deducts AI credits using the decrement_ai_credits RPC
  */
-export async function deductAICredits(supabase: SupabaseClient, parishId: string, amount: number) {
+export async function deductAICredits(supabase: SupabaseClient, siteId: string, amount: number) {
     if (amount <= 0) return { success: true }
 
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     const { error } = await (supabase as any).rpc('decrement_ai_credits', {
-        parish_id: parishId,
+        site_id: siteId,
         amount: Math.ceil(amount)
     })
 

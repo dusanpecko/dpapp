@@ -248,11 +248,11 @@ const LineHeightToolbarButton = () => {
 // Internal component to handle Drag & Drop inside Plate context
 const EditorDropZone = ({
     children,
-    parishId,
+    siteId,
     className
 }: {
     children: React.ReactNode,
-    parishId: string,
+    siteId: string,
     className?: string
 }) => {
     const editor = useEditorRef()
@@ -269,7 +269,7 @@ const EditorDropZone = ({
             try {
                 const formData = new FormData()
                 formData.append('file', file)
-                formData.append('parishId', parishId)
+                formData.append('siteId', siteId)
                 const result = await uploadFile(formData)
                 if (result.error) {
                     alert(result.error)
@@ -759,7 +759,7 @@ interface PlateEditorProps {
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     onChange?: (value: any[]) => void;
     readOnly?: boolean;
-    parishId: string;
+    siteId: string;
     canUseAI?: boolean;
     onAiClick?: () => void;
     hasUnsavedChanges?: boolean;
@@ -769,7 +769,7 @@ export function PlateEditor({
     initialValue,
     onChange,
     readOnly = false,
-    parishId,
+    siteId,
     canUseAI = false,
     onAiClick,
     hasUnsavedChanges = false
@@ -871,7 +871,7 @@ export function PlateEditor({
                 <Plate plugins={plugins} initialValue={editorValue} onChange={handleChange} readOnly={previewMode} decorate={decorate}>
                     <EditorToolbar onAiClick={handleAiClickLocal} isAiLocked={!canUseAI} preview={previewMode} setPreview={setPreviewMode} fullscreen={fullscreen} setFullscreen={setFullscreen} htmlMode={htmlMode} setHtmlMode={setHtmlMode} showSearch={showSearch} setShowSearch={setShowSearch} />
                     <SearchHandler show={showSearch} setShow={setShowSearch} searchQuery={searchQuery} setSearchQuery={setSearchQuery} replaceQuery={replaceQuery} setReplaceQuery={setReplaceQuery} />
-                    <EditorDropZone parishId={parishId} className={cn("p-8 md:p-12", previewMode && "p-0")}>
+                    <EditorDropZone siteId={siteId} className={cn("p-8 md:p-12", previewMode && "p-0")}>
                         {htmlMode ? (
                             <div className="space-y-2">
                                 <p className="text-xs text-muted-foreground font-mono">JSON štruktúra</p>

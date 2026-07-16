@@ -22,7 +22,7 @@ import { LANGUAGES } from '@/lib/config/languages'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 
 interface ScheduleEditorProps {
-    parishId: string
+    siteId: string
     scheduleType: string
     initialTitle: string
     initialDescription?: string
@@ -45,7 +45,7 @@ interface ScheduleEditorProps {
 const DAYS = ['Nedeľa', 'Pondelok', 'Utorok', 'Streda', 'Štvrtok', 'Piatok', 'Sobota']
 
 export function ScheduleEditor({
-    parishId,
+    siteId,
     scheduleType,
     initialTitle,
     initialDescription = '',
@@ -122,7 +122,7 @@ export function ScheduleEditor({
     const handleUpload = async (file: File) => {
         const formData = new FormData()
         formData.append('file', file)
-        formData.append('parishId', parishId)
+        formData.append('siteId', siteId)
         const result = await uploadFile(formData)
         return { url: result.url, error: result.error }
     }
@@ -157,7 +157,7 @@ export function ScheduleEditor({
             }
 
             const payload = {
-                parish_id: parishId,
+                site_id: siteId,
                 type: scheduleType,
                 title: skData.title || initialTitle,
                 description: skData.description,
@@ -172,15 +172,15 @@ export function ScheduleEditor({
                 translations
             }
 
-            const { error: scheduleError } = await supabase.from('parish_schedules').upsert(payload as any, { onConflict: 'parish_id, type' })
+            const { error: scheduleError } = await supabase.from('site_schedules').upsert(payload as any, { onConflict: 'site_id, type' })
             if (scheduleError) throw scheduleError
 
             if (scheduleType === 'mass') {
-                await supabase.from('masses').delete().eq('parish_id', parishId)
+                await supabase.from('masses').delete().eq('site_id', siteId)
                 if (massesData.length > 0) {
                     const massesToInsert = massesData.map(({ id, ...rest }) => ({
                         ...rest,
-                        parish_id: parishId,
+                        site_id: siteId,
                         is_active: true // Force active status on save
                     }))
                     const { error: massError } = await supabase.from('masses').insert(massesToInsert)
@@ -212,7 +212,7 @@ export function ScheduleEditor({
         if (!primaryData) return
         setIsTranslating(true)
         try {
-            const res = await translateSacramentContent({ title: primaryData.title || '', description: primaryData.description || '', content: primaryData.content || [] }, primaryLanguage, activeLang, parishId)
+            const res = await translateSacramentContent({ title: primaryData.title || '', description: primaryData.description || '', content: primaryData.content || [] }, primaryLanguage, activeLang, siteId)
             if (res.error) toast.error(res.error)
             else if (res.data) {
                 const { title, description, content } = res.data
@@ -351,7 +351,7 @@ export function ScheduleEditor({
                                                 onUpload={handleUpload}
                                                 onChange={(url) => { setAudioUrl(url); setIsDirty(true); }}
                                                 onRemove={() => { setAudioUrl(''); setIsDirty(true); }}
-                                                parishId={parishId}
+                                                siteId={siteId}
                                                 canUseAI={canUseAI}
                                                 textToGenerate={`${currentTitle}\n\n${description ? description + '\n\n' : ''}${scheduleType === 'mass'
                                                     ? massesData.map(m => `${DAYS[m.day_of_week]} o ${m.time} ${m.location ? 'v ' + m.location : ''}${m.note ? ' (' + m.note + ')' : ''}`).join('\n')

@@ -44,7 +44,7 @@ export default function LoginPage() {
                 <div className="text-center mb-8">
                     <Link href="/" className="inline-flex items-center gap-2">
                         <span className="text-3xl">⛪</span>
-                        <span className="font-bold text-2xl">Parochia.one</span>
+                        <span className="font-bold text-2xl">Dpapp.one</span>
                     </Link>
                 </div>
 

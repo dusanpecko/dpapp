@@ -27,7 +27,7 @@ interface MediaFile {
 
 interface GalleryGridProps {
     initialFiles: MediaFile[]
-    parishId: string
+    siteId: string
     storageUsed: number
     storageLimit: number
 }
@@ -52,7 +52,7 @@ const getFileIcon = (mimeType: string) => {
 
 const isImage = (mimeType: string) => mimeType?.startsWith('image/')
 
-export function GalleryGrid({ initialFiles, parishId, storageUsed: initialUsed, storageLimit }: GalleryGridProps) {
+export function GalleryGrid({ initialFiles, siteId, storageUsed: initialUsed, storageLimit }: GalleryGridProps) {
     const router = useRouter()
     const [files, setFiles] = useState<MediaFile[]>(initialFiles)
     const [storageUsed, setStorageUsed] = useState(initialUsed)
@@ -78,7 +78,7 @@ export function GalleryGrid({ initialFiles, parishId, storageUsed: initialUsed, 
             const file = fileList[i]
             const formData = new FormData()
             formData.append('file', file)
-            formData.append('parishId', parishId)
+            formData.append('siteId', siteId)
 
             const res = await uploadFile(formData)
             if (res.error) {
@@ -94,7 +94,7 @@ export function GalleryGrid({ initialFiles, parishId, storageUsed: initialUsed, 
     const handleDelete = async () => {
         if (!deletingId) return
 
-        const res = await deleteMedia(deletingId, parishId)
+        const res = await deleteMedia(deletingId, siteId)
         if (res.error) {
             toast.error(res.error)
         } else {
@@ -121,7 +121,7 @@ export function GalleryGrid({ initialFiles, parishId, storageUsed: initialUsed, 
         const updatedFiles = files.map(f => f.id === editingFile.id ? { ...f, alt_text: altText } : f)
         setFiles(updatedFiles)
 
-        const res = await updateMedia(editingFile.id, parishId, { altText })
+        const res = await updateMedia(editingFile.id, siteId, { altText })
 
         if (res.error) {
             toast.error(res.error)

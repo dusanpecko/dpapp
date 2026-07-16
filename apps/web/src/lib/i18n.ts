@@ -1,5 +1,5 @@
 // =====================================================
-// PAROCHIA.ONE - i18n System
+// DPAPP.ONE - i18n System
 // Jazyky: sk, en, es
 // =====================================================
 
@@ -25,7 +25,7 @@ export function getLanguage(acceptLanguage?: string | null): Language {
 const sk = {
     // Všeobecné
     common: {
-        appName: 'Parochia.one',
+        appName: 'Dpapp.one',
         loading: 'Načítavam...',
         save: 'Uložiť',
         cancel: 'Zrušiť',
@@ -84,12 +84,12 @@ const sk = {
         media: 'Médiá',
         newsletter: 'Newsletter',
         settings: 'Nastavenia',
-        parish: 'Farnosť',
+        site: 'Farnosť',
         users: 'Používatelia',
     },
 
     // Farnosť
-    parish: {
+    site: {
         masses: 'Sväté omše',
         schedule: 'Rozvrh bohoslužieb',
         sunday: 'Nedeľa',
@@ -142,7 +142,7 @@ const sk = {
 // Angličtina
 const en = {
     common: {
-        appName: 'Parochia.one',
+        appName: 'Dpapp.one',
         loading: 'Loading...',
         save: 'Save',
         cancel: 'Cancel',
@@ -198,11 +198,11 @@ const en = {
         media: 'Media',
         newsletter: 'Newsletter',
         settings: 'Settings',
-        parish: 'Parish',
+        site: 'Site',
         users: 'Users',
     },
 
-    parish: {
+    site: {
         masses: 'Holy Masses',
         schedule: 'Mass Schedule',
         sunday: 'Sunday',
@@ -226,14 +226,14 @@ const en = {
 
     landing: {
         hero: {
-            title: 'Modern platform for your parish',
+            title: 'Modern platform for your site',
             subtitle: 'Create a professional website with AI in minutes',
             cta: 'Start for free',
         },
         features: {
-            title: 'Everything your parish needs',
+            title: 'Everything your site needs',
             ai: 'AI website generation',
-            aiDesc: 'Describe your parish and AI creates a beautiful site',
+            aiDesc: 'Describe your site and AI creates a beautiful site',
             simple: 'Simple to use',
             simpleDesc: 'Designed for priests and volunteers without IT skills',
             modules: 'Modular system',
@@ -252,7 +252,7 @@ const en = {
 // Španielčina
 const es = {
     common: {
-        appName: 'Parochia.one',
+        appName: 'Dpapp.one',
         loading: 'Cargando...',
         save: 'Guardar',
         cancel: 'Cancelar',
@@ -308,11 +308,11 @@ const es = {
         media: 'Medios',
         newsletter: 'Boletín',
         settings: 'Configuración',
-        parish: 'Parroquia',
+        site: 'Parroquia',
         users: 'Usuarios',
     },
 
-    parish: {
+    site: {
         masses: 'Santas Misas',
         schedule: 'Horario de misas',
         sunday: 'Domingo',

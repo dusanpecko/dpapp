@@ -20,7 +20,7 @@ export function PublicFooter() {
                     <div className="space-y-6">
                         <Link href="/" className="flex items-center gap-2 group">
                             <span className="text-3xl group-hover:scale-110 transition-transform">⛪</span>
-                            <span className="font-bold text-2xl text-white">parochia.one</span>
+                            <span className="font-bold text-2xl text-white">dpapp.one</span>
                         </Link>
                         <p className="text-slate-400 text-sm leading-relaxed">
                             Moderná platforma pre farnosti, ktoré chcú budovať živé spoločenstvá v digitálnom veku.
@@ -48,7 +48,7 @@ export function PublicFooter() {
                             <div className="flex items-start gap-3">
                                 <MapPin className="w-5 h-5 text-[var(--color-primary)] shrink-0" />
                                 <div>
-                                    <p className="font-semibold text-white">parochia.one / lectio.one</p>
+                                    <p className="font-semibold text-white">dpapp.one / lectio.one</p>
                                     <p>Jána Kalinčiaka 1</p>
                                     <p>010 01 Žilina</p>
                                 </div>
@@ -123,7 +123,7 @@ export function PublicFooter() {
                 <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
                     <div className="flex flex-col md:flex-row justify-between items-center gap-4">
                         <p className="text-[var(--color-muted)] text-xs">
-                            © 2025 - {new Date().getFullYear()} Parochia.one | Všetky práva vyhradené
+                            © 2025 - {new Date().getFullYear()} Dpapp.one | Všetky práva vyhradené
                         </p>
                         <div className="flex items-center gap-6">
                             <span className="text-[var(--color-muted)] text-[10px] uppercase tracking-widest">

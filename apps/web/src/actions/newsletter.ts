@@ -10,24 +10,24 @@ import { TIER_CONFIG } from '@/lib/config/subscriptions'
 
 export async function saveMailerLiteSettings(formData: FormData) {
     const supabase = await createClient()
-    const parishId = formData.get('parishId') as string
+    const siteId = formData.get('siteId') as string
     const apiKey = formData.get('apiKey') as string
     const fromEmail = formData.get('fromEmail') as string
 
-    if (!parishId) {
+    if (!siteId) {
         return { error: 'Missing required fields' }
     }
 
     // Check Subscription Tier
-    const { data: parish } = await supabase
-        .from('parishes')
+    const { data: site } = await supabase
+        .from('sites')
         .select('subscription_tier, name')
-        .eq('id', parishId)
+        .eq('id', siteId)
         .single()
 
-    if (!parish) return { error: 'Farnosť nenájdená' }
+    if (!site) return { error: 'Farnosť nenájdená' }
 
-    const tier = (parish.subscription_tier || 'free') as keyof typeof TIER_CONFIG
+    const tier = (site.subscription_tier || 'free') as keyof typeof TIER_CONFIG
     const featureEnabled = TIER_CONFIG[tier]?.features?.newsletter ?? false
 
     if (!featureEnabled) {
@@ -48,10 +48,10 @@ export async function saveMailerLiteSettings(formData: FormData) {
             // 2. Encrypt API Key
             const encryptedKey = encrypt(apiKey)
 
-            // 3. Create Group in MailerLite for this parish if not exists
-            const parishName = parish?.name || 'Farnosť'
+            // 3. Create Group in MailerLite for this site if not exists
+            const siteName = site?.name || 'Farnosť'
 
-            const groupName = `Newsletter - ${parishName}`
+            const groupName = `Newsletter - ${siteName}`
             let group = await mailerlite.findGroupByName(apiKey, groupName)
 
             if (!group) {
@@ -69,9 +69,9 @@ export async function saveMailerLiteSettings(formData: FormData) {
 
         // 4. Save to DB
         const { error } = await supabase
-            .from('parishes')
+            .from('sites')
             .update(updateData)
-            .eq('id', parishId)
+            .eq('id', siteId)
 
         if (error) throw error
 
@@ -83,19 +83,19 @@ export async function saveMailerLiteSettings(formData: FormData) {
     }
 }
 
-export async function createSubscriber(parishId: string, email: string, name?: string) {
+export async function createSubscriber(siteId: string, email: string, name?: string) {
     const supabase = await createAdminClient()
 
     // 1. Save to DB first
     const { error } = await supabase
         .from('newsletter_subscribers')
         .upsert({
-            parish_id: parishId,
+            site_id: siteId,
             email,
             name,
             status: 'subscribed'
         }, {
-            onConflict: 'parish_id, email',
+            onConflict: 'site_id, email',
             ignoreDuplicates: true
         })
 
@@ -107,16 +107,16 @@ export async function createSubscriber(parishId: string, email: string, name?: s
     // 2. Sync to MailerLite
     // We do this asynchronously/background usually, but here await for simplicity
     // Need to get API key first
-    const { data: parish } = await supabase
-        .from('parishes')
+    const { data: site } = await supabase
+        .from('sites')
         .select('mailerlite_api_key, mailerlite_group_id')
-        .eq('id', parishId)
+        .eq('id', siteId)
         .single()
 
-    if (parish?.mailerlite_api_key && parish?.mailerlite_group_id) {
+    if (site?.mailerlite_api_key && site?.mailerlite_group_id) {
         try {
-            const apiKey = decrypt(parish.mailerlite_api_key)
-            await mailerlite.addSubscriber(apiKey, parish.mailerlite_group_id, email, name)
+            const apiKey = decrypt(site.mailerlite_api_key)
+            await mailerlite.addSubscriber(apiKey, site.mailerlite_group_id, email, name)
 
             // Update DB with ML ID if needed (skipping for now as we didn't return it in SQL insert easily without returning)
         } catch (e) {
@@ -128,28 +128,28 @@ export async function createSubscriber(parishId: string, email: string, name?: s
     return { success: true }
 }
 
-export async function sendCampaign(parishId: string, subject: string, content: string) {
+export async function sendCampaign(siteId: string, subject: string, content: string) {
     const supabase = await createClient()
 
-    // 1. Get Parish Settings
-    const { data: parish } = await supabase
-        .from('parishes')
+    // 1. Get Site Settings
+    const { data: site } = await supabase
+        .from('sites')
         .select('mailerlite_api_key, mailerlite_group_id, name, email, mailerlite_from_email')
-        .eq('id', parishId)
+        .eq('id', siteId)
         .single()
 
-    if (!parish?.mailerlite_api_key || !parish?.mailerlite_group_id) {
+    if (!site?.mailerlite_api_key || !site?.mailerlite_group_id) {
         return { error: 'MailerLite nie je nastavený' }
     }
 
     try {
-        const apiKey = decrypt(parish.mailerlite_api_key)
+        const apiKey = decrypt(site.mailerlite_api_key)
 
         // 2. Create Campaign in DB
         const { data: campaign, error: dbError } = await supabase
             .from('newsletter_campaigns')
             .insert({
-                parish_id: parishId,
+                site_id: siteId,
                 subject,
                 content,
                 status: 'sent' // Optimistic
@@ -160,15 +160,15 @@ export async function sendCampaign(parishId: string, subject: string, content: s
         if (dbError) throw dbError
 
         // Determine Sender Email
-        const senderEmail = parish.mailerlite_from_email || parish.email || 'noreply@parochia.one'
+        const senderEmail = site.mailerlite_from_email || site.email || 'noreply@dpapp.one'
 
         // 3. Create & Send in MailerLite
         const mlCampaign = await mailerlite.createCampaign(apiKey, {
             subject,
             body: content,
-            groupIds: [parish.mailerlite_group_id],
+            groupIds: [site.mailerlite_group_id],
             from: senderEmail,
-            fromName: parish.name
+            fromName: site.name
         })
 
         await mailerlite.scheduleCampaign(apiKey, mlCampaign.id)
@@ -184,7 +184,7 @@ export async function sendCampaign(parishId: string, subject: string, content: s
     } catch (error: any) {
         console.error('Error sending campaign:', error)
 
-        const senderEmail = parish.mailerlite_from_email || parish.email || 'noreply@parochia.one'
+        const senderEmail = site.mailerlite_from_email || site.email || 'noreply@dpapp.one'
         const errorMessage = error?.message || ''
         if (errorMessage.includes('email must be verified') || errorMessage.includes('Sender email must be verified')) {
             return { error: `Email ${senderEmail} nie je overený v MailerLite. Prosím overte si odosielateľa v MailerLite dashboarde.` }

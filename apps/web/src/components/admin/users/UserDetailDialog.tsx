@@ -14,14 +14,14 @@ import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Checkbox } from '@/components/ui/checkbox'
-import { getParishData, updateParishSubscription, updateParishBilling } from '@/app/admin/users/parish-actions'
+import { getSiteData, updateSiteSubscription, updateSiteBilling } from '@/app/admin/users/site-actions'
 import { getUserProfile, updateUserRole } from '@/app/admin/users/actions'
-import { Parish } from '@/types/database'
+import { Site } from '@/types/database'
 import { Loader2 } from 'lucide-react'
 import { SUBSCRIPTION_TIERS } from '@/lib/config/subscriptions'
 import { useRouter } from 'next/navigation'
 
-interface ParishAddress {
+interface SiteAddress {
     street?: string
     city?: string
     zip?: string
@@ -29,16 +29,16 @@ interface ParishAddress {
 
 interface UserDetailDialogProps {
     userId: string
-    parishId: string | null
+    siteId: string | null
     userName: string
     isOpen: boolean
     onClose: () => void
 }
 
-export function UserDetailDialog({ userId, parishId, userName, isOpen, onClose }: UserDetailDialogProps) {
+export function UserDetailDialog({ userId, siteId, userName, isOpen, onClose }: UserDetailDialogProps) {
     const router = useRouter()
     const [loading, setLoading] = useState(false)
-    const [parish, setParish] = useState<Parish | null>(null)
+    const [site, setSite] = useState<Site | null>(null)
     const [userProfile, setUserProfile] = useState<any>(null)
     const [saving, setSaving] = useState(false)
     const [error, setError] = useState<string | null>(null)
@@ -56,7 +56,7 @@ export function UserDetailDialog({ userId, parishId, userName, isOpen, onClose }
         dic: ''
     })
 
-    const address = (parish?.address as unknown as ParishAddress) || {}
+    const address = (site?.address as unknown as SiteAddress) || {}
 
     useEffect(() => {
         if (isOpen) {
@@ -71,11 +71,11 @@ export function UserDetailDialog({ userId, parishId, userName, isOpen, onClose }
                 })
                 .catch(err => console.error('Failed to load profile', err))
 
-            // Load Parish Data if exists
-            if (parishId) {
-                getParishData(parishId)
+            // Load Site Data if exists
+            if (siteId) {
+                getSiteData(siteId)
                     .then(data => {
-                        setParish(data)
+                        setSite(data)
                         setTier(data.subscription_tier || 'free')
                         setActive(data.subscription_active || false)
                         setValidFrom(data.subscription_period_start ? new Date(data.subscription_period_start).toISOString().split('T')[0] : '')
@@ -88,20 +88,20 @@ export function UserDetailDialog({ userId, parishId, userName, isOpen, onClose }
                     })
                     .catch(err => {
                         console.error(err)
-                        // Don't set global error if only parish fails, user might not have parish
+                        // Don't set global error if only site fails, user might not have site
                     })
                     .finally(() => setLoading(false))
             } else {
                 setLoading(false)
             }
         }
-    }, [isOpen, userId, parishId])
+    }, [isOpen, userId, siteId])
 
     async function handleSaveSubscription() {
-        if (!parishId) return
+        if (!siteId) return
         setSaving(true)
         try {
-            await updateParishSubscription(parishId, {
+            await updateSiteSubscription(siteId, {
                 subscription_tier: tier,
                 subscription_active: active,
                 subscription_period_start: validFrom ? new Date(validFrom).toISOString() : null,
@@ -118,12 +118,12 @@ export function UserDetailDialog({ userId, parishId, userName, isOpen, onClose }
     }
 
     async function handleSaveBilling() {
-        if (!parishId) return
+        if (!siteId) return
         setSaving(true)
         try {
-            await updateParishBilling(parishId, {
+            await updateSiteBilling(siteId, {
                 ...billing,
-                address: (parish?.address as any) || undefined // Pass current address if exists
+                address: (site?.address as any) || undefined // Pass current address if exists
             })
             alert('Údaje farnosti aktualizované')
             router.refresh()
@@ -168,8 +168,8 @@ export function UserDetailDialog({ userId, parishId, userName, isOpen, onClose }
                     <Tabs defaultValue="profile" className="mt-2">
                         <TabsList className="grid w-full grid-cols-3">
                             <TabsTrigger value="profile">Profil</TabsTrigger>
-                            <TabsTrigger value="details" disabled={!parishId}>Farnosť</TabsTrigger>
-                            <TabsTrigger value="subscription" disabled={!parishId}>Predplatné</TabsTrigger>
+                            <TabsTrigger value="details" disabled={!siteId}>Farnosť</TabsTrigger>
+                            <TabsTrigger value="subscription" disabled={!siteId}>Predplatné</TabsTrigger>
                         </TabsList>
 
                         {/* PROFILE TAB */}
@@ -199,7 +199,7 @@ export function UserDetailDialog({ userId, parishId, userName, isOpen, onClose }
 
                         {/* DETAILS TAB (Address + Billing) */}
                         <TabsContent value="details" className="space-y-4 pt-4">
-                            {parish ? (
+                            {site ? (
                                 <>
                                     {/* Address Section */}
                                     <div className="space-y-4">
@@ -208,7 +208,7 @@ export function UserDetailDialog({ userId, parishId, userName, isOpen, onClose }
                                             <Label>Ulica a číslo</Label>
                                             <Input
                                                 value={address.street || ''}
-                                                onChange={(e) => setParish({ ...parish, address: { ...address, street: e.target.value } })}
+                                                onChange={(e) => setSite({ ...site, address: { ...address, street: e.target.value } })}
                                             />
                                         </div>
                                         <div className="grid grid-cols-2 gap-4">
@@ -216,14 +216,14 @@ export function UserDetailDialog({ userId, parishId, userName, isOpen, onClose }
                                                 <Label>Mesto</Label>
                                                 <Input
                                                     value={address.city || ''}
-                                                    onChange={(e) => setParish({ ...parish, address: { ...address, city: e.target.value } })}
+                                                    onChange={(e) => setSite({ ...site, address: { ...address, city: e.target.value } })}
                                                 />
                                             </div>
                                             <div className="space-y-2">
                                                 <Label>PSČ</Label>
                                                 <Input
                                                     value={address.zip || ''}
-                                                    onChange={(e) => setParish({ ...parish, address: { ...address, zip: e.target.value } })}
+                                                    onChange={(e) => setSite({ ...site, address: { ...address, zip: e.target.value } })}
                                                 />
                                             </div>
                                         </div>
@@ -269,7 +269,7 @@ export function UserDetailDialog({ userId, parishId, userName, isOpen, onClose }
 
                         {/* SUBSCRIPTION TAB */}
                         <TabsContent value="subscription" className="space-y-4 pt-4">
-                            {parish ? (
+                            {site ? (
                                 <>
                                     <div className="space-y-2">
                                         <Label>Balík</Label>

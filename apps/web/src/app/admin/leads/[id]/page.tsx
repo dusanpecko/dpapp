@@ -19,7 +19,7 @@ export default async function LeadDetailPage({
     const supabase = await createClient()
 
     const { data: leadData } = await supabase
-        .from('parish_leads')
+        .from('site_leads')
         .select('*, added_by_user:added_by(email, first_name, last_name), assigned_to_user:assigned_to(email, first_name, last_name)')
         .eq('id', id)
         .single()
@@ -32,7 +32,7 @@ export default async function LeadDetailPage({
     }
 
     const { data: contacts } = await supabase
-        .from('parish_lead_contacts')
+        .from('site_lead_contacts')
         .select('*, contacted_by_user:contacted_by(email, first_name, last_name)')
         .eq('lead_id', id)
         .order('contacted_at', { ascending: false })

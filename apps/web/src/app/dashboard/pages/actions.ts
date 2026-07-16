@@ -3,25 +3,25 @@
 import { createClient } from '@/lib/supabase/server'
 import { revalidatePath } from 'next/cache'
 
-export async function getParishPages() {
+export async function getSitePages() {
     const supabase = await createClient()
 
-    // Get current user's parish
+    // Get current user's site
     const { data: { user } } = await supabase.auth.getUser()
     if (!user) return []
 
     const { data: profile } = await supabase
         .from('profiles')
-        .select('parish_id')
+        .select('site_id')
         .eq('id', user.id)
         .single()
 
-    if (!profile?.parish_id) return []
+    if (!profile?.site_id) return []
 
     const { data: pages, error } = await supabase
         .from('pages')
         .select('*')
-        .eq('parish_id', profile.parish_id)
+        .eq('site_id', profile.site_id)
         .order('is_homepage', { ascending: false })
         .order('created_at', { ascending: false })
 
@@ -49,14 +49,14 @@ export async function deletePage(id: string) {
     return { success: true }
 }
 
-export async function setAsHomepage(id: string, parishId: string) {
+export async function setAsHomepage(id: string, siteId: string) {
     const supabase = await createClient()
 
     // 1. Unset existing homepage
     await supabase
         .from('pages')
         .update({ is_homepage: false })
-        .eq('parish_id', parishId)
+        .eq('site_id', siteId)
 
     // 2. Set new homepage
     const { error } = await supabase
@@ -72,7 +72,7 @@ export async function setAsHomepage(id: string, parishId: string) {
     return { success: true }
 }
 
-export async function createPage(data: { title: string; slug: string; parish_id: string }) {
+export async function createPage(data: { title: string; slug: string; site_id: string }) {
     const supabase = await createClient()
 
     const { data: page, error } = await supabase

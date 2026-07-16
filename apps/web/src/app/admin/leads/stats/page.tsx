@@ -10,7 +10,7 @@ export default async function StatsPage() {
 
     // 1. Leads by Status
     const { data: leads } = await supabase
-        .from('parish_leads')
+        .from('site_leads')
         .select('status, id, diocese, city')
 
     const statusCounts = leads?.reduce((acc, lead) => {

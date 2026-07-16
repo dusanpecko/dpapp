@@ -11,7 +11,7 @@ export function CookieConsent() {
     const [isConfiguring, setIsConfiguring] = useState(false)
 
     useEffect(() => {
-        const consent = localStorage.getItem('parochia_cookie_consent')
+        const consent = localStorage.getItem('dpapp_cookie_consent')
         if (!consent) {
             const timer = setTimeout(() => setIsVisible(true), 1500)
             return () => clearTimeout(timer)
@@ -19,12 +19,12 @@ export function CookieConsent() {
     }, [])
 
     const handleAcceptAll = () => {
-        localStorage.setItem('parochia_cookie_consent', 'all')
+        localStorage.setItem('dpapp_cookie_consent', 'all')
         setIsVisible(false)
     }
 
     const handleAcceptEssential = () => {
-        localStorage.setItem('parochia_cookie_consent', 'essential')
+        localStorage.setItem('dpapp_cookie_consent', 'essential')
         setIsVisible(false)
     }
 

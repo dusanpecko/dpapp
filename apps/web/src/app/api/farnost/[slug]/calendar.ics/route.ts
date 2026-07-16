@@ -9,28 +9,28 @@ export async function GET(
     const { slug } = await params
     const supabase = await createClient()
 
-    // Find parish by slug
-    const { data: parish } = await supabase
-        .from('parishes')
+    // Find site by slug
+    const { data: site } = await supabase
+        .from('sites')
         .select('id, name')
         .eq('slug', slug)
         .single()
 
-    if (!parish) {
-        return new NextResponse('Parish not found', { status: 404 })
+    if (!site) {
+        return new NextResponse('Site not found', { status: 404 })
     }
 
-    // Fetch all published events for this parish
+    // Fetch all published events for this site
     const { data: events } = await supabase
         .from('events')
         .select('*')
-        .eq('parish_id', parish.id)
+        .eq('site_id', site.id)
         .eq('published', true)
         .order('start_datetime', { ascending: true })
 
     if (!events || events.length === 0) {
         // Return empty calendar instead of 404 for subscriptions
-        const emptyIcal = 'BEGIN:VCALENDAR\nVERSION:2.0\nPRODID:-//Parochia.one//NONSGML Calendar//SK\nEND:VCALENDAR'
+        const emptyIcal = 'BEGIN:VCALENDAR\nVERSION:2.0\nPRODID:-//Dpapp.one//NONSGML Calendar//SK\nEND:VCALENDAR'
         return new NextResponse(emptyIcal, {
             headers: {
                 'Content-Type': 'text/calendar; charset=utf-8',

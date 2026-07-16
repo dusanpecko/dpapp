@@ -30,11 +30,11 @@ export async function POST(req: Request) {
         return new Response(authError || 'Unauthorized', { status: 403 })
     }
 
-    const { messages, parishId } = await req.json()
+    const { messages, siteId } = await req.json()
     const lastMessage = messages[messages.length - 1]
 
-    if (!parishId) {
-        return new Response('Missing parishId', { status: 400 })
+    if (!siteId) {
+        return new Response('Missing siteId', { status: 400 })
     }
 
     try {
@@ -51,7 +51,7 @@ export async function POST(req: Request) {
             query_embedding: embedding,
             match_threshold: 0.5,
             match_count: 5,
-            filter_parish_id: parishId
+            filter_site_id: siteId
         })
 
         if (error) {
@@ -122,10 +122,10 @@ Inštrukcie:
             temperature: 0.7,
             onFinish: async (event) => {
                 const usage = event.usage as any
-                if (usage && parishId) {
+                if (usage && siteId) {
                     const cost = (usage.promptTokens * INPUT_TOKEN_COST) + (usage.completionTokens * OUTPUT_TOKEN_COST)
-                    console.log(`[AI Chat] Deducting ${cost} credits for parish ${parishId}`)
-                    await deductAICredits(supabase, parishId, cost)
+                    console.log(`[AI Chat] Deducting ${cost} credits for site ${siteId}`)
+                    await deductAICredits(supabase, siteId, cost)
                 }
             }
         })

@@ -7,7 +7,7 @@ import { redirect } from 'next/navigation'
 export default async function GalleryPage() {
     const supabase = await createClient()
 
-    // Get User and Parish ID
+    // Get User and Site ID
     const { data: { user }, error: userError } = await supabase.auth.getUser()
     if (userError || !user) {
         redirect('/login')
@@ -15,38 +15,38 @@ export default async function GalleryPage() {
 
     const { data: profile } = await supabase
         .from('profiles')
-        .select('parish_id')
+        .select('site_id')
         .eq('id', user.id)
         .single()
 
-    const parishId = (profile as any)?.parish_id
+    const siteId = (profile as any)?.site_id
 
-    if (!parishId) {
+    if (!siteId) {
         return <div className="p-8 text-center bg-destructive/10 text-destructive rounded-lg">Užívateľ nemá priradenú farnosť.</div>
     }
 
-    // Fetch Parish Limit info
-    const { data: parish } = await supabase
-        .from('parishes')
+    // Fetch Site Limit info
+    const { data: site } = await supabase
+        .from('sites')
         .select('subscription_tier, storage_used, purchased_storage')
-        .eq('id', parishId)
+        .eq('id', siteId)
         .single()
 
-    if (!parish) {
-        // console.error('GalleryPage Error: Parish not found for ID:', parishId)
+    if (!site) {
+        // console.error('GalleryPage Error: Site not found for ID:', siteId)
         // Log query error if possible (need to restructure destructuring)
         return <div className="p-8 text-center bg-destructive/10 text-destructive rounded-lg">Farnosť nenájdená</div>
     }
 
     // Calculate limit
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    const p = parish as any
+    const p = site as any
     const tierConfig = TIER_CONFIG[(p.subscription_tier as SubscriptionTier) || SUBSCRIPTION_TIERS.FREE]
     const storageLimit = tierConfig.maxStorageBytes + (p.purchased_storage || 0)
     const storageUsed = p.storage_used || 0
 
     // Fetch Files
-    const files = await getMedia(parishId)
+    const files = await getMedia(siteId)
 
     return (
         <div className="space-y-6">
@@ -60,7 +60,7 @@ export default async function GalleryPage() {
             <GalleryGrid
                 // eslint-disable-next-line @typescript-eslint/no-explicit-any
                 initialFiles={files as any[]}
-                parishId={parishId}
+                siteId={siteId}
                 storageUsed={storageUsed}
                 storageLimit={storageLimit}
             />

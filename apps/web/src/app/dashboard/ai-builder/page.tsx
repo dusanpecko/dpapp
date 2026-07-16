@@ -192,20 +192,20 @@ export default function AiBuilderPage() {
 
     const updateState = (updates: Partial<WizardState>) => setState(s => ({ ...s, ...updates }))
 
-    // Load initial context from parish settings
+    // Load initial context from site settings
     useEffect(() => {
         const loadContext = async () => {
-            const { getParishContext } = await import('./actions')
-            const parish = await getParishContext()
-            if (parish) {
-                setSubscriptionTier(parish.subscription_tier)
+            const { getSiteContext } = await import('./actions')
+            const site = await getSiteContext()
+            if (site) {
+                setSubscriptionTier(site.subscription_tier)
                 updateState({
-                    contextName: parish.name,
+                    contextName: site.name,
                     // Optional: pre-fill colors/fonts if they exist in settings
-                    primaryColor: parish.settings?.theme?.primaryColor || INITIAL_STATE.primaryColor,
-                    secondaryColor: parish.settings?.theme?.secondaryColor || INITIAL_STATE.secondaryColor,
-                    primaryFont: parish.settings?.theme?.primaryFont || INITIAL_STATE.primaryFont,
-                    secondaryFont: parish.settings?.theme?.secondaryFont || INITIAL_STATE.secondaryFont,
+                    primaryColor: site.settings?.theme?.primaryColor || INITIAL_STATE.primaryColor,
+                    secondaryColor: site.settings?.theme?.secondaryColor || INITIAL_STATE.secondaryColor,
+                    primaryFont: site.settings?.theme?.primaryFont || INITIAL_STATE.primaryFont,
+                    secondaryFont: site.settings?.theme?.secondaryFont || INITIAL_STATE.secondaryFont,
                 })
             }
         }

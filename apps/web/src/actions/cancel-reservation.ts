@@ -17,7 +17,7 @@ export async function cancelReservationAction(reservationId: string) {
         .select(`
             *,
             reservation_types (name),
-            parishes (name, email)
+            sites (name, email)
         `)
         .eq('id', reservationId)
         .single()
@@ -60,13 +60,13 @@ export async function cancelReservationAction(reservationId: string) {
 
     // Send cancellation email
     try {
-        const { sendParishEmail } = await import('@/lib/email')
+        const { sendSiteEmail } = await import('@/lib/email')
         const typeName = reservation.reservation_types?.name || 'Rezervácia'
         const date = format(new Date(reservation.reservation_date), 'd. M. yyyy', { locale: sk })
         const time = reservation.start_time.substring(0, 5)
 
-        await sendParishEmail({
-            parishId: reservation.parish_id,
+        await sendSiteEmail({
+            siteId: reservation.site_id,
             to: reservation.client_email,
             subject: `Rezervácia zrušená: ${typeName}`,
             html: `

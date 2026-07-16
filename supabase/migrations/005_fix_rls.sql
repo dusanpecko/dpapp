@@ -1,13 +1,13 @@
 -- =====================================================
--- PAROCHIA.ONE - Fix Parish Creation RLS
+-- DPAPP.ONE - Fix Site Creation RLS
 -- Migrácia 005: Povoliť INSERT pre farnosti
 -- =====================================================
 
 -- Povolí prihláseným používateľom vytvárať nové farnosti
 -- (Potrebné pre onboarding flow)
 
-CREATE POLICY "Authenticated users can create parishes"
-ON parishes FOR INSERT
+CREATE POLICY "Authenticated users can create sites"
+ON sites FOR INSERT
 TO authenticated
 WITH CHECK (true);
 
@@ -15,7 +15,7 @@ WITH CHECK (true);
 -- Rolu 'owner' nastavujeme v profiles tabuľke, na čo už máme (asi) politiku, 
 -- alebo ak nie, pridáme aj tú pre istotu:
 
--- Povolí používateľovi aktualizovať SVOJ vlastný profil (napr. nastaviť parish_id)
+-- Povolí používateľovi aktualizovať SVOJ vlastný profil (napr. nastaviť site_id)
 CREATE POLICY "Users can update own profile"
 ON profiles FOR UPDATE
 USING (auth.uid() = id);

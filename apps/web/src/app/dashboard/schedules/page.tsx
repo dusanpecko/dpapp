@@ -12,17 +12,17 @@ export default async function SchedulesPage() {
 
     const { data: profile } = await supabase
         .from('profiles')
-        .select('parish_id')
+        .select('site_id')
         .eq('id', user.id)
         .single()
 
-    if (!profile?.parish_id) redirect('/dashboard')
+    if (!profile?.site_id) redirect('/dashboard')
 
     // Fetch existing status
     const { data: schedules } = await supabase
-        .from('parish_schedules')
+        .from('site_schedules')
         .select('type, is_active, updated_at')
-        .eq('parish_id', profile.parish_id)
+        .eq('site_id', profile.site_id)
 
     const scheduleMap = new Map((schedules || []).map(s => [s.type, s]))
 

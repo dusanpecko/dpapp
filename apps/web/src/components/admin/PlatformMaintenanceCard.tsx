@@ -48,7 +48,7 @@ export function PlatformMaintenanceCard({ initialSettings }: PlatformMaintenance
                     <div>
                         <CardTitle>Globálny režim údržby</CardTitle>
                         <CardDescription>
-                            Tento prepínač zahesluje celú platformu Parochia.one.
+                            Tento prepínač zahesluje celú platformu Dpapp.one.
                         </CardDescription>
                     </div>
                 </div>

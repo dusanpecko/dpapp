@@ -21,7 +21,7 @@ import { LANGUAGES } from '@/lib/config/languages'
 import { PostType, PostStatus, Database } from '@/types/database'
 
 interface PostEditorProps {
-    parishId: string
+    siteId: string
     postType: PostType
     postId?: string // If editing
     initialTitle?: string
@@ -45,7 +45,7 @@ interface PostEditorProps {
 }
 
 export function PostEditor({
-    parishId,
+    siteId,
     postType,
     postId,
     initialTitle = '',
@@ -144,7 +144,7 @@ export function PostEditor({
     const handleUpload = async (file: File) => {
         const formData = new FormData()
         formData.append('file', file)
-        formData.append('parishId', parishId)
+        formData.append('siteId', siteId)
         const result = await uploadFile(formData)
         return {
             url: result.url,
@@ -190,7 +190,7 @@ export function PostEditor({
             }
 
             const payload = {
-                parish_id: parishId,
+                site_id: siteId,
                 type: postType,
                 title: skData.title || initialTitle,
                 slug: finalSlug,
@@ -280,7 +280,7 @@ export function PostEditor({
             }
 
             // Reusing existing AI action
-            const res = await translateSacramentContent(contentToTranslate, primaryLanguage, activeLang, parishId)
+            const res = await translateSacramentContent(contentToTranslate, primaryLanguage, activeLang, siteId)
 
             if (res.error) {
                 toast.error(res.error)
@@ -435,7 +435,7 @@ export function PostEditor({
                                     setEditorValue(val)
                                     setIsDirty(true)
                                 }}
-                                parishId={parishId}
+                                siteId={siteId}
                                 canUseAI={canUseAI}
                                 hasUnsavedChanges={isDirty}
                             />
@@ -581,7 +581,7 @@ export function PostEditor({
                                                     setAudioUrl('')
                                                     setIsDirty(true)
                                                 }}
-                                                parishId={parishId}
+                                                siteId={siteId}
                                                 canUseAI={canUseAI}
                                                 textToGenerate={`${currentTitle}\n\n${description ? description + '\n\n' : ''}${serializePlateNodes(editorValue)}`}
                                                 locked={false}

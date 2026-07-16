@@ -8,13 +8,13 @@ export function generateICal(events: Event | Event[]): string {
 
     let ical = 'BEGIN:VCALENDAR\n';
     ical += 'VERSION:2.0\n';
-    ical += 'PRODID:-//Parochia.one//NONSGML Calendar//SK\n';
+    ical += 'PRODID:-//Dpapp.one//NONSGML Calendar//SK\n';
     ical += 'CALSCALE:GREGORIAN\n';
     ical += 'METHOD:PUBLISH\n';
 
     eventList.forEach(event => {
         ical += 'BEGIN:VEVENT\n';
-        ical += `UID:${event.id}@parochia.one\n`;
+        ical += `UID:${event.id}@dpapp.one\n`;
         ical += `DTSTAMP:${formatIcsDate(new Date())}\n`;
 
         if (event.all_day) {

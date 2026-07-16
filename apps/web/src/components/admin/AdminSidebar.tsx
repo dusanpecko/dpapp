@@ -77,10 +77,10 @@ export function AdminSidebar({ userRole }: AdminSidebarProps) {
                             <li className="pt-2 border-t border-slate-800 mt-2 mb-2"></li>
                             <li>
                                 <Link
-                                    href="/admin/parishes"
+                                    href="/admin/sites"
                                     className={cn(
                                         "flex items-center gap-3 px-3 py-2 rounded-lg transition",
-                                        isActive('/admin/parishes')
+                                        isActive('/admin/sites')
                                             ? "bg-slate-800 text-white"
                                             : "hover:bg-slate-800 text-slate-300"
                                     )}

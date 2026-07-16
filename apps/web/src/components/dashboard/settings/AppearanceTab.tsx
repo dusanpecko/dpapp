@@ -22,7 +22,7 @@ import {
 } from "@/components/ui/tooltip"
 
 interface AppearanceTabProps {
-    parishId: string
+    siteId: string
     initialData: AppearanceData & { logoUrl?: string; supportedLanguages?: string[]; language?: string }
     subscriptionTier: string
 }
@@ -32,7 +32,7 @@ const FONT_OPTIONS = {
     serif: ['Playfair Display', 'Merriweather', 'Lora', 'PT Serif'],
 }
 
-export function AppearanceTab({ parishId, initialData, subscriptionTier }: AppearanceTabProps) {
+export function AppearanceTab({ siteId, initialData, subscriptionTier }: AppearanceTabProps) {
     // ... existing state ...
     const [isLoading, setIsLoading] = useState(false)
     const [success, setSuccess] = useState(false)
@@ -60,7 +60,7 @@ export function AppearanceTab({ parishId, initialData, subscriptionTier }: Appea
         setIsLoading(true)
         const formData = new FormData()
         formData.append('logo', file)
-        const res = await updateLogo(parishId, formData)
+        const res = await updateLogo(siteId, formData)
         if (res.error) {
             setError(res.error)
             setPreviewLogo(null)
@@ -83,7 +83,7 @@ export function AppearanceTab({ parishId, initialData, subscriptionTier }: Appea
             primaryColor, secondaryColor, primaryFont, secondaryFont, supportedLanguages, language, logoUrl: currentLogo || undefined
         }
         try {
-            const res = await updateAppearance(parishId, data)
+            const res = await updateAppearance(siteId, data)
             if (res.error) { setError(res.error) }
             else { setSuccess(true); setTimeout(() => setSuccess(false), 3000) }
         } catch (err) { setError('Nastala chyba') }

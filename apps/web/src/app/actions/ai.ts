@@ -150,15 +150,15 @@ ${JSON.stringify(chunk)}`
 }
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
-export async function translateSacramentContent(contentPackage: any, sourceLang: string, targetLang: string, parishId: string) {
+export async function translateSacramentContent(contentPackage: any, sourceLang: string, targetLang: string, siteId: string) {
     try {
         // 1. Check Permissions
         const supabase = await createClient()
-        const { data: parish } = await supabase.from('parishes').select('subscription_tier, ai_credits').eq('id', parishId).single()
+        const { data: site } = await supabase.from('sites').select('subscription_tier, ai_credits').eq('id', siteId).single()
 
-        const tier = (parish as any)?.subscription_tier || 'free'
+        const tier = (site as any)?.subscription_tier || 'free'
         // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        const credits = (parish as any)?.ai_credits || 0
+        const credits = (site as any)?.ai_credits || 0
         const canUseAI = TIER_CONFIG[tier as keyof typeof TIER_CONFIG]?.features?.aiBuilder ?? false
 
         if (!canUseAI) {
@@ -244,7 +244,7 @@ ${JSON.stringify({ title, description, ctaLabel, ctaTitle, ctaDescription })}`
 
         if (totalCost > 0) {
             const { error: updateError } = await (supabase as any).rpc('decrement_ai_credits', {
-                parish_id: parishId,
+                site_id: siteId,
                 amount: totalCost
             })
             if (updateError) {
@@ -284,17 +284,17 @@ export async function generateAIContent(prompt: string) {
 
         if (!user) return { error: 'Nie ste prihlásený.' }
 
-        const { data: profile } = await supabase.from('profiles').select('parish_id').eq('id', user.id).single()
+        const { data: profile } = await supabase.from('profiles').select('site_id').eq('id', user.id).single()
         // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        const parishId = (profile as any)?.parish_id
+        const siteId = (profile as any)?.site_id
 
-        if (!parishId) return { error: 'Nenašla sa farnosť.' }
+        if (!siteId) return { error: 'Nenašla sa farnosť.' }
 
-        const { data: parish } = await supabase.from('parishes').select('subscription_tier, ai_credits').eq('id', parishId).single()
+        const { data: site } = await supabase.from('sites').select('subscription_tier, ai_credits').eq('id', siteId).single()
         // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        const tier = (parish as any)?.subscription_tier || 'free'
+        const tier = (site as any)?.subscription_tier || 'free'
         // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        const credits = (parish as any)?.ai_credits || 0
+        const credits = (site as any)?.ai_credits || 0
         const canUseAI = TIER_CONFIG[tier as keyof typeof TIER_CONFIG]?.features?.aiBuilder ?? false
 
         if (!canUseAI) {
@@ -315,7 +315,7 @@ export async function generateAIContent(prompt: string) {
             const cost = Math.ceil((usage.promptTokenCount * INPUT_TOKEN_COST) + (usage.candidatesTokenCount * OUTPUT_TOKEN_COST))
             console.log(`AI Gen Cost: ${cost} credits`)
             await (supabase as any).rpc('decrement_ai_credits', {
-                parish_id: parishId,
+                site_id: siteId,
                 amount: cost
             })
         }
@@ -346,13 +346,13 @@ const SACRAMENT_LABELS: Record<string, string> = {
     matrimony: 'Sviatosť manželstva (Sobáš)',
 }
 
-export async function generateFAQ(sacramentType: string, existingContent: string, parishId: string): Promise<{ data?: FAQItem[], error?: string }> {
+export async function generateFAQ(sacramentType: string, existingContent: string, siteId: string): Promise<{ data?: FAQItem[], error?: string }> {
     try {
         const supabase = await createClient()
-        const { data: parish } = await supabase.from('parishes').select('subscription_tier, ai_credits').eq('id', parishId).single()
+        const { data: site } = await supabase.from('sites').select('subscription_tier, ai_credits').eq('id', siteId).single()
 
-        const tier = (parish as any)?.subscription_tier || 'free'
-        const credits = (parish as any)?.ai_credits || 0
+        const tier = (site as any)?.subscription_tier || 'free'
+        const credits = (site as any)?.ai_credits || 0
         const canUseAI = TIER_CONFIG[tier as keyof typeof TIER_CONFIG]?.features?.aiBuilder ?? false
 
         if (!canUseAI) {
@@ -390,7 +390,7 @@ Vráť JSON pole s objektami:
             const cost = Math.ceil((usage.promptTokenCount * INPUT_TOKEN_COST) + (usage.candidatesTokenCount * OUTPUT_TOKEN_COST))
             console.log(`FAQ Gen Cost: ${cost} credits`)
             await (supabase as any).rpc('decrement_ai_credits', {
-                parish_id: parishId,
+                site_id: siteId,
                 amount: cost
             })
         }

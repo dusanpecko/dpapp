@@ -22,11 +22,11 @@ interface Priest {
 }
 
 interface PeopleTabProps {
-    parishId: string
+    siteId: string
     priests: Priest[]
 }
 
-export function PeopleTab({ parishId, priests }: PeopleTabProps) {
+export function PeopleTab({ siteId, priests }: PeopleTabProps) {
     const [editingId, setEditingId] = useState<string | null>(null)
     const [isCreating, setIsCreating] = useState(false)
 
@@ -79,7 +79,7 @@ export function PeopleTab({ parishId, priests }: PeopleTabProps) {
                 ) : (
                     <PriestForm
                         priest={priests.find(p => p.id === editingId)}
-                        parishId={parishId}
+                        siteId={siteId}
                         onCancel={() => {
                             setIsCreating(false)
                             setEditingId(null)
@@ -130,9 +130,9 @@ function PriestItem({ priest, onEdit }: { priest: Priest, onEdit: (id: string) =
     )
 }
 
-function PriestForm({ priest, parishId, onCancel, onSuccess }: {
+function PriestForm({ priest, siteId, onCancel, onSuccess }: {
     priest?: Priest,
-    parishId: string,
+    siteId: string,
     onCancel: () => void,
     onSuccess: () => void
 }) {
@@ -143,7 +143,7 @@ function PriestForm({ priest, parishId, onCancel, onSuccess }: {
     async function onAvatarUpload(file: File) {
         const formData = new FormData()
         formData.append('avatar', file)
-        const res = await uploadPriestAvatar(parishId, formData)
+        const res = await uploadPriestAvatar(siteId, formData)
         if (res.success && res.url) {
             setAvatarUrl(res.url)
         }
@@ -185,7 +185,7 @@ function PriestForm({ priest, parishId, onCancel, onSuccess }: {
             if (priest) {
                 res = await updatePriest(priest.id, data)
             } else {
-                res = await createPriest(parishId, data)
+                res = await createPriest(siteId, data)
             }
 
             if (res.error) {

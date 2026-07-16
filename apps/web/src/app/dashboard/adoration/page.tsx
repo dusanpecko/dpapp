@@ -11,11 +11,11 @@ export default async function AdorationPage() {
 
     const { data: profile } = await supabase
         .from('profiles')
-        .select('parish_id')
+        .select('site_id')
         .eq('id', user.id)
         .single()
 
-    if (!profile?.parish_id) {
+    if (!profile?.site_id) {
         return (
             <div className="p-8 text-center">
                 <h1 className="text-2xl font-bold mb-2">Farnosť nebola nájdená</h1>
@@ -24,7 +24,7 @@ export default async function AdorationPage() {
         )
     }
 
-    const slots = await getAdorationGrid(profile.parish_id)
+    const slots = await getAdorationGrid(profile.site_id)
 
     return (
         <div className="space-y-6">
@@ -36,7 +36,7 @@ export default async function AdorationPage() {
             </div>
 
             <AdorationManager
-                parishId={profile.parish_id}
+                siteId={profile.site_id}
                 initialSlots={slots}
             />
         </div>

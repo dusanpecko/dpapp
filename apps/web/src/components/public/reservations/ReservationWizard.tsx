@@ -13,7 +13,7 @@ import { Textarea } from '@/components/ui/textarea'
 import { Label } from '@/components/ui/label'
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
-export default function ReservationWizard({ parish, types, priests, primaryColor }: { parish: any, types: any[], priests?: any[] | null, primaryColor?: string }) {
+export default function ReservationWizard({ site, types, priests, primaryColor }: { site: any, types: any[], priests?: any[] | null, primaryColor?: string }) {
     const { toast } = useToast()
     const [step, setStep] = useState(1)
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -52,7 +52,7 @@ export default function ReservationWizard({ parish, types, priests, primaryColor
         try {
             // If only one priest is selected, pass their ID to filter slots
             const priestId = priests && priests.length === 1 ? priests[0].id : undefined
-            const res = await getAvailableSlots(parish.id, dateStr, typeId, priestId)
+            const res = await getAvailableSlots(site.id, dateStr, typeId, priestId)
             setSlots(res)
         } catch (error) {
             console.error('Error fetching slots:', error)
@@ -90,7 +90,7 @@ export default function ReservationWizard({ parish, types, priests, primaryColor
         setIsSubmitting(true)
         try {
             const result = await createReservation({
-                parish_id: parish.id,
+                site_id: site.id,
                 priest_id: selectedSlot?.priestId,
                 type_id: selectedType.id,
                 date: format(date, 'yyyy-MM-dd'),

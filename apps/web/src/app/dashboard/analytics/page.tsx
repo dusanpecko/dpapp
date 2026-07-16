@@ -1,6 +1,6 @@
 import { Suspense } from 'react';
 import { createClient } from '@/lib/supabase/server';
-import { getParishAnalytics } from '@/actions/umami';
+import { getSiteAnalytics } from '@/actions/umami';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Users, Eye, MousePointer2, Globe, Lock } from 'lucide-react';
 
@@ -12,11 +12,11 @@ export default async function AnalyticsPage() {
 
     const { data: profile } = await supabase
         .from('profiles')
-        .select('parish_id, parishes(subscription_tier)')
+        .select('site_id, sites(subscription_tier)')
         .eq('id', user.id)
         .single();
 
-    if (!profile?.parish_id) {
+    if (!profile?.site_id) {
         return (
             <div className="flex flex-col items-center justify-center min-h-[400px]">
                 <h1 className="text-2xl font-bold">Analytics</h1>
@@ -25,7 +25,7 @@ export default async function AnalyticsPage() {
         );
     }
 
-    const subscriptionTier = (profile.parishes as any)?.subscription_tier || 'free';
+    const subscriptionTier = (profile.sites as any)?.subscription_tier || 'free';
 
     return (
         <div className="space-y-6">
@@ -34,14 +34,14 @@ export default async function AnalyticsPage() {
             </div>
 
             <Suspense fallback={<div>Načítavam štatistiky...</div>}>
-                <AnalyticsContent parishId={profile.parish_id} subscriptionTier={subscriptionTier} />
+                <AnalyticsContent siteId={profile.site_id} subscriptionTier={subscriptionTier} />
             </Suspense>
         </div>
     );
 }
 
-async function AnalyticsContent({ parishId, subscriptionTier }: { parishId: string; subscriptionTier: string }) {
-    const data = await getParishAnalytics(parishId);
+async function AnalyticsContent({ siteId, subscriptionTier }: { siteId: string; subscriptionTier: string }) {
+    const data = await getSiteAnalytics(siteId);
     const isFree = subscriptionTier === 'free';
 
     if (!data) {

@@ -3,7 +3,7 @@
 import { createClient, createAdminClient } from '@/lib/supabase/server'
 import { revalidatePath } from 'next/cache'
 
-export async function getIntentions(parishId: string) {
+export async function getIntentions(siteId: string) {
     const supabase = await createClient() as any
 
     // Get current user to see their own unapproved intentions
@@ -15,7 +15,7 @@ export async function getIntentions(parishId: string) {
             *,
             intention_prayers(user_id)
         `)
-        .eq('parish_id', parishId)
+        .eq('site_id', siteId)
         .order('created_at', { ascending: false })
 
     if (user) {
@@ -37,7 +37,7 @@ export async function getIntentions(parishId: string) {
 }
 
 export async function submitIntention(data: {
-    parish_id: string;
+    site_id: string;
     name?: string;
     intention: string;
     is_public?: boolean;
@@ -104,9 +104,9 @@ export async function togglePrayer(intentionId: string) {
 }
 
 /**
- * Admin: Fetch all intentions for a parish including unapproved ones
+ * Admin: Fetch all intentions for a site including unapproved ones
  */
-export async function getAllIntentions(parishId: string) {
+export async function getAllIntentions(siteId: string) {
     const adminSupabase = await createAdminClient()
 
     const { data, error } = await (adminSupabase as any)
@@ -115,7 +115,7 @@ export async function getAllIntentions(parishId: string) {
             *,
             intention_prayers(user_id)
         `)
-        .eq('parish_id', parishId)
+        .eq('site_id', siteId)
         .order('created_at', { ascending: false })
 
     if (error) {

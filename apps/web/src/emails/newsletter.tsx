@@ -16,8 +16,8 @@ import * as React from "react";
 interface NewsletterEmailProps {
     subject: string;
     content: string; // HTML content from editor
-    parishName: string;
-    parishLogo?: string;
+    siteName: string;
+    siteLogo?: string;
     unsubscribeUrl?: string; // Optional for now, MailerLite adds its own
 }
 
@@ -26,8 +26,8 @@ const baseUrl = process.env.NEXT_PUBLIC_APP_URL || "";
 export const NewsletterEmail = ({
     subject,
     content,
-    parishName = "Farnosť",
-    parishLogo,
+    siteName = "Farnosť",
+    siteLogo,
 }: NewsletterEmailProps) => {
     return (
         <Html>
@@ -37,21 +37,21 @@ export const NewsletterEmail = ({
                 <Body className="bg-white font-sans">
                     <Container className="mx-auto py-5 px-4 max-w-2xl bg-white border border-[#eaeaea] rounded my-10 shadow-sm">
                         <Section className="mt-8 mb-8 text-center">
-                            {parishLogo ? (
+                            {siteLogo ? (
                                 <Img
-                                    src={parishLogo}
+                                    src={siteLogo}
                                     width="64"
                                     height="64"
-                                    alt={parishName}
+                                    alt={siteName}
                                     className="mx-auto mb-4 rounded-full"
                                 />
                             ) : (
                                 <div className="w-16 h-16 bg-gray-100 rounded-full mx-auto mb-4 flex items-center justify-center text-xl font-bold text-gray-400">
-                                    {parishName.charAt(0)}
+                                    {siteName.charAt(0)}
                                 </div>
                             )}
                             <Heading className="text-2xl font-bold text-gray-900 m-0">
-                                {parishName}
+                                {siteName}
                             </Heading>
                             <Text className="text-gray-500 mt-1">Newsletter</Text>
                         </Section>
@@ -62,7 +62,7 @@ export const NewsletterEmail = ({
 
                         <Section className="mt-12 pt-8 border-t border-gray-100 text-center">
                             <Text className="text-gray-400 text-xs">
-                                Tento email ste dostali, pretože ste sa prihlásili na odber noviniek farnosti {parishName}.
+                                Tento email ste dostali, pretože ste sa prihlásili na odber noviniek farnosti {siteName}.
                             </Text>
                             <Text className="text-gray-400 text-xs mt-2">
                                 <Link href="{$unsubscribe}" className="text-gray-400 underline">

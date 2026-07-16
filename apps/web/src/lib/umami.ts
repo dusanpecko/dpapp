@@ -57,7 +57,7 @@ export async function createUmamiWebsite(slug: string, name: string): Promise<st
     const data = await umamiFetch('/websites', {
         method: 'POST',
         body: JSON.stringify({
-            domain: `${slug}.parochia.one`,
+            domain: `${slug}.dpapp.one`,
             name: `Farnosť ${name}`,
         }),
     });

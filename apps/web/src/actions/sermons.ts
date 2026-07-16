@@ -5,7 +5,7 @@ import { revalidatePath } from 'next/cache'
 import { verifyPremiumAccess } from './gatekeeper'
 
 export async function saveSermon(
-    parishId: string,
+    siteId: string,
     id: string | null,
     title: string,
     content: string,
@@ -22,7 +22,7 @@ export async function saveSermon(
     const slug = `homily-${Date.now()}` // Simple transient unique slug
 
     const dataToUpsert: any = {
-        parish_id: parishId,
+        site_id: siteId,
         title: title || 'Bez názvu',
         content: { type: 'text', content }, // Storing as JSONB wrapper
         type: 'homily',
@@ -50,7 +50,7 @@ export async function saveSermon(
         if (shouldIndex && content.trim()) {
             // ... same indexing logic
             const { indexText } = await import('./ai-library')
-            const indexResult = await indexText(parishId, content, `Kázeň: ${data.title}`)
+            const indexResult = await indexText(siteId, content, `Kázeň: ${data.title}`)
             if (indexResult.error) {
                 return { sermon: data, warning: 'Kázeň uložená, ale indexovanie zlyhalo: ' + indexResult.error }
             }
@@ -76,7 +76,7 @@ export async function saveSermon(
 
         if (shouldIndex && content.trim()) {
             const { indexText } = await import('./ai-library')
-            const indexResult = await indexText(parishId, content, `Kázeň: ${data.title}`)
+            const indexResult = await indexText(siteId, content, `Kázeň: ${data.title}`)
             if (indexResult.error) {
                 return { sermon: data, warning: 'Kázeň uložená, ale indexovanie zlyhalo: ' + indexResult.error }
             }
@@ -115,13 +115,13 @@ export async function getSermon(id: string) {
     return { sermon: { ...post, content } }
 }
 
-export async function listSermons(parishId: string) {
+export async function listSermons(siteId: string) {
     const supabase = await createClient()
 
     const { data, error } = await supabase
         .from('posts')
         .select('id, title, updated_at, status')
-        .eq('parish_id', parishId)
+        .eq('site_id', siteId)
         .eq('type', 'homily')
         .order('updated_at', { ascending: false })
         .limit(20)
@@ -130,7 +130,7 @@ export async function listSermons(parishId: string) {
     return { sermons: data }
 }
 
-export async function deleteSermon(parishId: string, id: string) {
+export async function deleteSermon(siteId: string, id: string) {
     const supabase = await createClient()
 
     // PREMIUM CHECK
@@ -141,7 +141,7 @@ export async function deleteSermon(parishId: string, id: string) {
         .from('posts')
         .delete()
         .eq('id', id)
-        .eq('parish_id', parishId) // Security check
+        .eq('site_id', siteId) // Security check
 
     if (error) return { error: error.message }
 
@@ -149,7 +149,7 @@ export async function deleteSermon(parishId: string, id: string) {
     return { success: true }
 }
 
-export async function clearSermons(parishId: string) {
+export async function clearSermons(siteId: string) {
     const supabase = await createClient()
 
     // PREMIUM CHECK
@@ -159,7 +159,7 @@ export async function clearSermons(parishId: string) {
     const { error } = await supabase
         .from('posts')
         .delete()
-        .eq('parish_id', parishId)
+        .eq('site_id', siteId)
         .eq('type', 'homily')
 
     if (error) return { error: error.message }

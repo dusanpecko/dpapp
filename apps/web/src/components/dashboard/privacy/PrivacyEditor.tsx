@@ -8,7 +8,7 @@ import { FileText, Wand2 } from 'lucide-react'
 import { toast } from 'sonner'
 
 interface PrivacyEditorProps {
-    parishId: string
+    siteId: string
     postId?: string
     initialContent?: any[]
     initialStatus?: 'draft' | 'published'
@@ -19,7 +19,7 @@ interface PrivacyEditorProps {
 }
 
 export function PrivacyEditor({
-    parishId,
+    siteId,
     postId,
     initialContent,
     initialStatus = 'draft',
@@ -79,7 +79,7 @@ export function PrivacyEditor({
             {/* Editor Wrapper */}
             <PostEditor
                 key={editorKey} // Force re-render when template is applied
-                parishId={parishId}
+                siteId={siteId}
                 // We use 'article' type as a generic type for pages since 'page' is not in enum
                 postType="article"
                 postId={postId}

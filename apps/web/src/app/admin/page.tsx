@@ -16,17 +16,17 @@ export default async function AdminDashboardPage() {
 
     // Štatistiky platformy
     const [
-        { count: parishesCount },
+        { count: sitesCount },
         { count: usersCount },
         { count: postsCount }
     ] = await Promise.all([
-        supabase.from('parishes').select('*', { count: 'exact', head: true }),
+        supabase.from('sites').select('*', { count: 'exact', head: true }),
         supabase.from('profiles').select('*', { count: 'exact', head: true }),
         supabase.from('posts').select('*', { count: 'exact', head: true })
     ])
 
     const stats = [
-        { title: 'Farnosti', value: parishesCount || 0, icon: Layout },
+        { title: 'Farnosti', value: sitesCount || 0, icon: Layout },
         { title: 'Používatelia', value: usersCount || 0, icon: Users },
         { title: 'Príspevky', value: postsCount || 0, icon: FileText },
         { title: 'Návštevnosť Dnes', value: analytics.summary.today, icon: Globe },

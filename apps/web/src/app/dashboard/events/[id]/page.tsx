@@ -17,19 +17,19 @@ export default async function EditEventPage({
 
     const { data: profile } = await supabase
         .from('profiles')
-        .select('parish_id')
+        .select('site_id')
         .eq('id', user.id)
         .single()
 
-    const parishId = (profile as any)?.parish_id
+    const siteId = (profile as any)?.site_id
 
-    if (!parishId) redirect('/dashboard')
+    if (!siteId) redirect('/dashboard')
 
     const { data: rawEvent, error } = await supabase
         .from('events')
         .select('*')
         .eq('id', id)
-        .eq('parish_id', parishId)
+        .eq('site_id', siteId)
         .single()
 
     if (error || !rawEvent) {
@@ -41,7 +41,7 @@ export default async function EditEventPage({
     return (
         <div className="p-6">
             <EventEditor
-                parishId={parishId}
+                siteId={siteId}
                 eventId={id}
                 initialData={event}
             />

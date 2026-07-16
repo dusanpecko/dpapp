@@ -22,7 +22,7 @@ import { Sparkles, Copy, FileText, Check } from 'lucide-react'
 import { serializePlateNodes } from '@/lib/editor-utils'
 
 interface SacramentEditorProps {
-    parishId: string
+    siteId: string
     title: string
     sacramentType: string
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -49,7 +49,7 @@ interface SacramentEditorProps {
 import { LANGUAGES } from '@/lib/config/languages'
 
 export function SacramentEditor({
-    parishId,
+    siteId,
     title: initialTitleProp,
     sacramentType,
     initialContent,
@@ -85,7 +85,7 @@ export function SacramentEditor({
     const [metaTitle, setMetaTitle] = useState(initialMetaTitle)
     const [metaDescription, setMetaDescription] = useState(initialMetaDescription)
 
-    // Filter available languages based on parish settings
+    // Filter available languages based on site settings
     // If supportedLanguages is empty or invalid, fallback to 'sk'
     const enabledLanguages = LANGUAGES.filter(l => supportedLanguages.includes(l.code))
     const availableLangs = enabledLanguages.length > 0 ? enabledLanguages : [LANGUAGES[0]]
@@ -168,7 +168,7 @@ export function SacramentEditor({
     const handleUpload = async (file: File) => {
         const formData = new FormData()
         formData.append('file', file)
-        formData.append('parishId', parishId)
+        formData.append('siteId', siteId)
         const result = await uploadFile(formData)
         return {
             url: result.url,
@@ -224,7 +224,7 @@ export function SacramentEditor({
             }
 
             const payload = {
-                parish_id: parishId,
+                site_id: siteId,
                 type: sacramentType,
                 title: skData.title || initialTitleProp,
                 description: skData.description,
@@ -252,7 +252,7 @@ export function SacramentEditor({
             // eslint-disable-next-line @typescript-eslint/no-explicit-any
             const { error } = await supabase
                 .from('sacraments')
-                .upsert(payload as any, { onConflict: 'parish_id, type' })
+                .upsert(payload as any, { onConflict: 'site_id, type' })
                 .select()
 
             if (error) throw error
@@ -302,7 +302,7 @@ export function SacramentEditor({
                 content: primaryData.content || []
             }
 
-            const res = await translateSacramentContent(contentToTranslate, primaryLanguage, activeLang, parishId)
+            const res = await translateSacramentContent(contentToTranslate, primaryLanguage, activeLang, siteId)
 
             if (res.error) {
                 toast.error(res.error)
@@ -468,7 +468,7 @@ export function SacramentEditor({
                                     // For now, let's assume if it triggered, it's dirty.
                                     setIsDirty(true)
                                 }}
-                                parishId={parishId}
+                                siteId={siteId}
                                 canUseAI={canUseAI}
                                 hasUnsavedChanges={isDirty}
                             />
@@ -685,7 +685,7 @@ export function SacramentEditor({
                                                     setAudioUrl('')
                                                     setIsDirty(true)
                                                 }}
-                                                parishId={parishId}
+                                                siteId={siteId}
                                                 canUseAI={canUseAI}
                                                 textToGenerate={`${currentTitle}\n\n${description ? description + '\n\n' : ''}${serializePlateNodes(editorValue)}`}
                                                 locked={!canUploadDocuments}
@@ -714,7 +714,7 @@ export function SacramentEditor({
                                                         ?.map((block: any) => block.children?.map((c: any) => c.text || '').join(''))
                                                         ?.join(' ') || ''
 
-                                                    const result = await generateFAQ(sacramentType, textContent, parishId)
+                                                    const result = await generateFAQ(sacramentType, textContent, siteId)
 
                                                     if (result.error) {
                                                         toast.error(result.error)

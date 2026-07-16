@@ -1,5 +1,5 @@
 {
-  "name": "@parochia/mobile",
+  "name": "@dpapp/mobile",
   "version": "1.0.0",
   "main": "index.ts",
   "scripts": {
@@ -11,9 +11,9 @@
     "lint": "echo 'no lint configured yet'"
   },
   "dependencies": {
-    "@parochia/config": "workspace:*",
-    "@parochia/db": "workspace:*",
-    "@parochia/types": "workspace:*",
+    "@dpapp/config": "workspace:*",
+    "@dpapp/db": "workspace:*",
+    "@dpapp/types": "workspace:*",
     "expo": "~54.0.32",
     "expo-asset": "^12.0.12",
     "expo-constants": "^18.0.13",

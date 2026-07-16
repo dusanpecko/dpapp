@@ -10,33 +10,33 @@ interface PageProps {
 }
 
 export default async function PublicNewsDetailPage({ params }: PageProps) {
-    const { site, slug } = await params
+    const { site: siteParam, slug } = await params
     const supabase = await createClient()
 
-    // 1. Resolve parish
-    const domain = site.split(':')[0]
-    const rootDomain = process.env.NEXT_PUBLIC_ROOT_DOMAIN || 'parochia.one'
+    // 1. Resolve site
+    const domain = siteParam.split(':')[0]
+    const rootDomain = process.env.NEXT_PUBLIC_ROOT_DOMAIN || 'dpapp.one'
     const isSubdomain = domain.endsWith(`.${rootDomain}`) || domain.endsWith('.localhost')
 
-    let parish = null
+    let site = null
     if (isSubdomain) {
         const subdomain = domain.split('.')[0]
         const { data } = await supabase
-            .from('parishes')
+            .from('sites')
             .select('*')
             .eq('subdomain', subdomain)
             .single()
-        parish = data
+        site = data
     } else {
         const { data } = await supabase
-            .from('parishes')
+            .from('sites')
             .select('*')
             .eq('custom_domain', domain)
             .single()
-        parish = data
+        site = data
     }
 
-    if (!parish) {
+    if (!site) {
         notFound()
     }
 
@@ -44,7 +44,7 @@ export default async function PublicNewsDetailPage({ params }: PageProps) {
     const { data: article } = await supabase
         .from('posts')
         .select('*')
-        .eq('parish_id', parish.id)
+        .eq('site_id', site.id)
         .eq('slug', slug)
         .eq('type', 'news')
         .eq('status', 'published')
@@ -58,14 +58,14 @@ export default async function PublicNewsDetailPage({ params }: PageProps) {
     const { data: recommendedNews } = await supabase
         .from('posts')
         .select('id, title, slug, published_at, created_at, featured_image, icon')
-        .eq('parish_id', parish.id)
+        .eq('site_id', site.id)
         .eq('type', 'news')
         .eq('status', 'published')
         .neq('id', article.id)
         .order('published_at', { ascending: false })
         .limit(3)
 
-    const theme = (parish.settings as any)?.theme || {
+    const theme = (site.settings as any)?.theme || {
         primaryColor: '#7b2b3a',
         secondaryColor: '#FAF9F6',
         primaryFont: 'Inter',

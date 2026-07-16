@@ -2,12 +2,12 @@ import Link from 'next/link'
 import { MapPin, Phone, Mail, Facebook, Instagram, Youtube, Twitter, MessageCircle, FileText, ShieldCheck, ExternalLink, Calendar, Heart } from 'lucide-react'
 import { UpcomingEvents } from '@/components/public/UpcomingEvents'
 
-interface ParishFooterProps {
-    parish: any // TODO: Type with Parish from DB
+interface SiteFooterProps {
+    site: any // TODO: Type with Site from DB
 }
 
-export async function ParishFooter({ parish }: ParishFooterProps) {
-    const settings = parish.settings || {}
+export async function SiteFooter({ site }: SiteFooterProps) {
+    const settings = site.settings || {}
     const socialLinks = settings.socialLinks || {}
     const footerConfig = settings.footer || {
         enabled: true,
@@ -26,23 +26,23 @@ export async function ParishFooter({ parish }: ParishFooterProps) {
                         <div className="flex items-start gap-3">
                             <MapPin className="w-5 h-5 mt-0.5 shrink-0 text-[var(--color-primary)]" />
                             <div>
-                                <p className="font-semibold text-white">{parish.name}</p>
+                                <p className="font-semibold text-white">{site.name}</p>
                                 <p>
-                                    {parish.address?.street}<br />
-                                    {parish.address?.zip} {parish.address?.city}
+                                    {site.address?.street}<br />
+                                    {site.address?.zip} {site.address?.city}
                                 </p>
                             </div>
                         </div>
-                        {parish.phone && (
+                        {site.phone && (
                             <div className="flex items-center gap-3">
                                 <Phone className="w-5 h-5 shrink-0 text-[var(--color-primary)]" />
-                                <a href={`tel:${parish.phone}`} className="hover:text-white transition-colors">{parish.phone}</a>
+                                <a href={`tel:${site.phone}`} className="hover:text-white transition-colors">{site.phone}</a>
                             </div>
                         )}
-                        {parish.email && (
+                        {site.email && (
                             <div className="flex items-center gap-3">
                                 <Mail className="w-5 h-5 shrink-0 text-[var(--color-primary)]" />
-                                <a href={`mailto:${parish.email}`} className="hover:text-white transition-colors">{parish.email}</a>
+                                <a href={`mailto:${site.email}`} className="hover:text-white transition-colors">{site.email}</a>
                             </div>
                         )}
                     </div>
@@ -121,8 +121,8 @@ export async function ParishFooter({ parish }: ParishFooterProps) {
                 return (
                     <div className="opacity-90 grayscale hover:grayscale-0 transition-all">
                         <UpcomingEvents
-                            parishId={parish.id}
-                            parishSlug={parish.slug}
+                            siteId={site.id}
+                            siteSlug={site.slug}
                             maxEvents={item.count || 3}
                             showSubscribe={false}
                             isCompact={true}
@@ -173,27 +173,27 @@ export async function ParishFooter({ parish }: ParishFooterProps) {
                             {settings.theme?.logoUrl ? (
                                 <img
                                     src={settings.theme.logoUrl}
-                                    alt={parish.name}
+                                    alt={site.name}
                                     className="h-12 w-auto object-contain"
                                 />
                             ) : (
                                 <span className="text-3xl">⛪</span>
                             )}
-                            <span>{parish.name}</span>
+                            <span>{site.name}</span>
                         </div>
                         <p className="text-sm text-slate-400">
-                            © {new Date().getFullYear()} {parish.name} | Všetky práva vyhradené
+                            © {new Date().getFullYear()} {site.name} | Všetky práva vyhradené
                         </p>
                     </div>
                 )}
 
                 {/* Bottom Bar */}
                 <div className="border-t border-slate-800 pt-8 flex flex-col md:flex-row justify-between items-center gap-4 text-xs text-slate-500">
-                    <p>© {new Date().getFullYear()} {parish.name} | Všetky práva vyhradené</p>
+                    <p>© {new Date().getFullYear()} {site.name} | Všetky práva vyhradené</p>
                     <div className="flex items-center gap-2">
                         <span>Beží na</span>
-                        <Link href="https://parochia.one" className="font-bold text-white hover:text-[var(--color-primary)] transition-colors flex items-center gap-1">
-                            parochia.one <ExternalLink className="w-3 h-3" />
+                        <Link href="https://dpapp.one" className="font-bold text-white hover:text-[var(--color-primary)] transition-colors flex items-center gap-1">
+                            dpapp.one <ExternalLink className="w-3 h-3" />
                         </Link>
                     </div>
                 </div>

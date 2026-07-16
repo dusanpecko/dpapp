@@ -2,21 +2,21 @@ import Link from 'next/link'
 import { createClient } from '@/lib/supabase/server'
 
 interface SiteHeaderProps {
-    parish: {
+    site: {
         id: string
         name: string
         settings: any
     }
 }
 
-export async function SiteHeader({ parish }: SiteHeaderProps) {
+export async function SiteHeader({ site }: SiteHeaderProps) {
     const supabase = await createClient()
 
     // Fetch the Main Menu
     const { data: menu } = await (supabase as any)
-        .from('parish_menus')
+        .from('site_menus')
         .select('*')
-        .eq('parish_id', parish.id)
+        .eq('site_id', site.id)
         .eq('is_active', true)
         .eq('name', 'Main Menu')
         .single()
@@ -27,7 +27,7 @@ export async function SiteHeader({ parish }: SiteHeaderProps) {
         { id: '3', label: 'Udalosti', href: '/events' },
     ]
 
-    const theme = parish.settings?.theme || {
+    const theme = site.settings?.theme || {
         primaryColor: '#7b2b3a',
         primaryFont: 'Inter'
     }
@@ -39,14 +39,14 @@ export async function SiteHeader({ parish }: SiteHeaderProps) {
                     {theme.logoUrl ? (
                         <img
                             src={theme.logoUrl}
-                            alt={parish.name}
+                            alt={site.name}
                             className="h-10 w-auto object-contain group-hover:scale-105 transition-transform"
                         />
                     ) : (
                         <span className="text-2xl group-hover:scale-110 transition-transform">⛪</span>
                     )}
                     <h1 className="text-xl font-bold text-slate-900 group-hover:text-[var(--color-primary)] transition-colors" style={{ fontFamily: theme.primaryFont, color: theme.primaryColor }}>
-                        {parish.name}
+                        {site.name}
                     </h1>
                 </Link>
 

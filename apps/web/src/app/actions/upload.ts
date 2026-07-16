@@ -8,7 +8,7 @@ import { revalidatePath } from 'next/cache'
 export async function uploadFile(formData: FormData) {
     try {
         const file = formData.get('file') as File
-        const parishIdFromForm = formData.get('parishId') as string
+        const siteIdFromForm = formData.get('siteId') as string
 
         if (!file) {
             return { error: 'Žiadny súbor nebol nahraný' }
@@ -33,54 +33,54 @@ export async function uploadFile(formData: FormData) {
         const supabase = await createClient()
         const { data: { user } } = await supabase.auth.getUser()
 
-        // If parishId is provided in form (e.g. from editor), use it, but verify access.
+        // If siteId is provided in form (e.g. from editor), use it, but verify access.
         // Otherwise, try to infer from profile.
-        // Usually, best to infer from profile to prevent spoofing, OR verify user belongs to parishId.
+        // Usually, best to infer from profile to prevent spoofing, OR verify user belongs to siteId.
 
-        let parishId = parishIdFromForm
+        let siteId = siteIdFromForm
 
-        if (!parishId) {
+        if (!siteId) {
             const { data: profile } = await supabase
                 .from('profiles')
-                .select('parish_id')
+                .select('site_id')
                 .eq('id', user?.id || '')
                 .single()
-            parishId = (profile as any)?.parish_id
+            siteId = (profile as any)?.site_id
         }
 
-        if (!user || !parishId) return { error: 'Neprihlásený používateľ alebo farnosť' }
+        if (!user || !siteId) return { error: 'Neprihlásený používateľ alebo farnosť' }
 
-        // Verify access if parishId was passed explicitly?
+        // Verify access if siteId was passed explicitly?
         // Ideally yes. RLS handles it for DB, but for Storage logic/Quota check we do it manually here.
         // Assume simple check:
         const { data: affiliate } = await supabase
             .from('affiliates')
             .select('role')
-            .eq('parish_id', parishId)
+            .eq('site_id', siteId)
             .eq('profile_id', user.id)
             .single()
 
         // If not affiliate and not superadmin (omitted for now), deny.
-        // Wait, 'affiliates' table exists? Or using 'profiles.parish_id'?
+        // Wait, 'affiliates' table exists? Or using 'profiles.site_id'?
         // System uses 'affiliates' table for roles?
-        // Previous code just checked `userProfile.parish_id`.
-        // Let's stick to simple logic for now: User must be associated with the parish.
+        // Previous code just checked `userProfile.site_id`.
+        // Let's stick to simple logic for now: User must be associated with the site.
 
         // Actually, previous code:
         // const { data: profile } = ...
-        // if (userProfile?.parish_id) ...
+        // if (userProfile?.site_id) ...
 
-        // Let's fetch parish details to check quota.
-        const { data: parish } = await supabase
-            .from('parishes' as any)
+        // Let's fetch site details to check quota.
+        const { data: site } = await supabase
+            .from('sites' as any)
             .select('id, subscription_tier, storage_used, purchased_storage')
-            .eq('id', parishId)
+            .eq('id', siteId)
             .single()
 
-        if (!parish) return { error: 'Farnosť nenájdená' }
+        if (!site) return { error: 'Farnosť nenájdená' }
 
         // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        const p = parish as any
+        const p = site as any
 
         // Check Quota
         // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -94,7 +94,7 @@ export async function uploadFile(formData: FormData) {
         }
 
         // Upload to specific folder
-        const folder = `parishes/${p.id}/uploads`
+        const folder = `sites/${p.id}/uploads`
         const result = await uploadToStorage(file, folder)
 
         if (!result) {
@@ -104,12 +104,12 @@ export async function uploadFile(formData: FormData) {
         const { url, key } = result
 
         // Debug logging for permissions
-        console.log(`Upload Debug: User ${user.id} uploading to Parish ${parishId}`)
+        console.log(`Upload Debug: User ${user.id} uploading to Site ${siteId}`)
 
         // Insert into media using standard client
         // Note: RLS must allow this. 'Editor' role or similar is required.
         const { error: dbError } = await (supabase.from('media') as any).insert({
-            parish_id: p.id,
+            site_id: p.id,
             name: file.name,
             file_path: key,
             url: url,
@@ -126,7 +126,7 @@ export async function uploadFile(formData: FormData) {
 
         // Update storage usage safely via RPC
         const { error: updateError } = await (supabase as any).rpc('increment_storage_used', {
-            parish_id: p.id,
+            site_id: p.id,
             amount: newFileSize
         })
 

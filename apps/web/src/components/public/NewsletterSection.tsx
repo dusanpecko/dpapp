@@ -3,12 +3,12 @@ import { NewsletterSubscribe } from '../NewsletterSubscribe'
 interface NewsletterSectionProps {
     title?: string
     subtitle?: string
-    parishId: string
+    siteId: string
     theme: any
     background?: string
 }
 
-export function NewsletterSection({ title, subtitle, parishId, theme, background }: NewsletterSectionProps) {
+export function NewsletterSection({ title, subtitle, siteId, theme, background }: NewsletterSectionProps) {
     return (
         <section className="py-24 px-6" style={{ backgroundColor: background || 'white' }}>
             <div className="max-w-4xl mx-auto text-center space-y-8">
@@ -26,7 +26,7 @@ export function NewsletterSection({ title, subtitle, parishId, theme, background
 
                 <div className="flex justify-center pt-8">
                     <div className="w-full max-w-2xl">
-                        <NewsletterSubscribe parishId={parishId} variant="card" primaryColor={theme.primaryColor} />
+                        <NewsletterSubscribe siteId={siteId} variant="card" primaryColor={theme.primaryColor} />
                     </div>
                 </div>
             </div>

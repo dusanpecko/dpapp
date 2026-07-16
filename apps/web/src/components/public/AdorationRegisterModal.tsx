@@ -15,11 +15,11 @@ interface AdorationRegisterModalProps {
     isOpen: boolean
     onClose: () => void
     slot: AdorationSlot | null
-    parishId: string
+    siteId: string
     theme: any
 }
 
-export function AdorationRegisterModal({ isOpen, onClose, slot, parishId, theme }: AdorationRegisterModalProps) {
+export function AdorationRegisterModal({ isOpen, onClose, slot, siteId, theme }: AdorationRegisterModalProps) {
     const [isSubmitting, setIsSubmitting] = useState(false)
     const [formData, setFormData] = useState({
         full_name: '',
@@ -36,7 +36,7 @@ export function AdorationRegisterModal({ isOpen, onClose, slot, parishId, theme 
         setIsSubmitting(true)
         try {
             const res = await registerForAdoration({
-                parish_id: parishId,
+                site_id: siteId,
                 slot_id: slot.id,
                 ...formData
             })

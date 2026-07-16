@@ -1,5 +1,5 @@
--- Tabuľka parish_leads
-CREATE TABLE IF NOT EXISTS parish_leads (
+-- Tabuľka site_leads
+CREATE TABLE IF NOT EXISTS site_leads (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   
   -- Základné info
@@ -30,8 +30,8 @@ CREATE TABLE IF NOT EXISTS parish_leads (
   youtube TEXT,                          -- YouTube kanál
   
   -- Info o farnosti
-  parish_size TEXT,                      -- small / medium / large
-  estimated_parishioners INT,            -- Odhadovaný počet farníkov
+  site_size TEXT,                      -- small / medium / large
+  estimated_siteioners INT,            -- Odhadovaný počet farníkov
   has_website BOOLEAN DEFAULT false,     -- Má už web?
   website_quality TEXT,                  -- poor / ok / good
   competitor_platform TEXT,              -- Čo používajú (WordPress, Farske.sk, ...)
@@ -66,11 +66,11 @@ CREATE TABLE IF NOT EXISTS parish_leads (
   updated_at TIMESTAMPTZ DEFAULT now()
 );
 
--- Tabuľka parish_lead_contacts (história kontaktovania)
--- Tabuľka parish_lead_contacts (história kontaktovania)
-CREATE TABLE IF NOT EXISTS parish_lead_contacts (
+-- Tabuľka site_lead_contacts (história kontaktovania)
+-- Tabuľka site_lead_contacts (história kontaktovania)
+CREATE TABLE IF NOT EXISTS site_lead_contacts (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-  lead_id UUID REFERENCES parish_leads(id) ON DELETE CASCADE,
+  lead_id UUID REFERENCES site_leads(id) ON DELETE CASCADE,
   
   contacted_at TIMESTAMPTZ DEFAULT now(),
   contacted_by UUID REFERENCES public.profiles(id), -- Changed to public.profiles
@@ -108,19 +108,19 @@ CREATE TABLE IF NOT EXISTS work_sessions (
 
 -- Indexy
 -- Indexy
-CREATE INDEX IF NOT EXISTS idx_parish_leads_status ON parish_leads(status);
-CREATE INDEX IF NOT EXISTS idx_parish_leads_diocese ON parish_leads(diocese);
-CREATE INDEX IF NOT EXISTS idx_parish_leads_district ON parish_leads(district);
-CREATE INDEX IF NOT EXISTS idx_parish_leads_country ON parish_leads(country);
-CREATE INDEX IF NOT EXISTS idx_parish_leads_assigned ON parish_leads(assigned_to);
-CREATE INDEX IF NOT EXISTS idx_parish_leads_followup ON parish_leads(next_followup_at);
-CREATE INDEX IF NOT EXISTS idx_parish_leads_added_by ON parish_leads(added_by);
-CREATE INDEX IF NOT EXISTS idx_lead_contacts_lead ON parish_lead_contacts(lead_id);
+CREATE INDEX IF NOT EXISTS idx_site_leads_status ON site_leads(status);
+CREATE INDEX IF NOT EXISTS idx_site_leads_diocese ON site_leads(diocese);
+CREATE INDEX IF NOT EXISTS idx_site_leads_district ON site_leads(district);
+CREATE INDEX IF NOT EXISTS idx_site_leads_country ON site_leads(country);
+CREATE INDEX IF NOT EXISTS idx_site_leads_assigned ON site_leads(assigned_to);
+CREATE INDEX IF NOT EXISTS idx_site_leads_followup ON site_leads(next_followup_at);
+CREATE INDEX IF NOT EXISTS idx_site_leads_added_by ON site_leads(added_by);
+CREATE INDEX IF NOT EXISTS idx_lead_contacts_lead ON site_lead_contacts(lead_id);
 CREATE INDEX IF NOT EXISTS idx_work_sessions_user ON work_sessions(user_id);
 
 -- Enable RLS
-ALTER TABLE parish_leads ENABLE ROW LEVEL SECURITY;
-ALTER TABLE parish_lead_contacts ENABLE ROW LEVEL SECURITY;
+ALTER TABLE site_leads ENABLE ROW LEVEL SECURITY;
+ALTER TABLE site_lead_contacts ENABLE ROW LEVEL SECURITY;
 ALTER TABLE work_sessions ENABLE ROW LEVEL SECURITY;
 
 -- Policies for Admins (Superadmin or Admin role) - Assuming has_role function exists or check profiles
@@ -131,8 +131,8 @@ ALTER TABLE work_sessions ENABLE ROW LEVEL SECURITY;
 -- Admins and Superadmins have full access
 -- Policies
 -- Admins and Superadmins have full access
-DROP POLICY IF EXISTS "Admins have full access to leads" ON parish_leads;
-CREATE POLICY "Admins have full access to leads" ON parish_leads
+DROP POLICY IF EXISTS "Admins have full access to leads" ON site_leads;
+CREATE POLICY "Admins have full access to leads" ON site_leads
   FOR ALL TO authenticated
   USING (
     EXISTS (
@@ -143,8 +143,8 @@ CREATE POLICY "Admins have full access to leads" ON parish_leads
 
 -- Contacts Policies
 -- Admins and Superadmins have full access
-DROP POLICY IF EXISTS "Admins have full access to contacts" ON parish_lead_contacts;
-CREATE POLICY "Admins have full access to contacts" ON parish_lead_contacts
+DROP POLICY IF EXISTS "Admins have full access to contacts" ON site_lead_contacts;
+CREATE POLICY "Admins have full access to contacts" ON site_lead_contacts
   FOR ALL TO authenticated
   USING (
     EXISTS (
@@ -200,33 +200,33 @@ BEGIN
             FOREIGN KEY (user_id) REFERENCES public.profiles(id);
     EXCEPTION WHEN OTHERS THEN NULL; END;
 
-    -- parish_leads
+    -- site_leads
     BEGIN
-        ALTER TABLE parish_leads DROP CONSTRAINT IF EXISTS parish_leads_added_by_fkey;
-        ALTER TABLE parish_leads 
-            ADD CONSTRAINT parish_leads_added_by_fkey 
+        ALTER TABLE site_leads DROP CONSTRAINT IF EXISTS site_leads_added_by_fkey;
+        ALTER TABLE site_leads 
+            ADD CONSTRAINT site_leads_added_by_fkey 
             FOREIGN KEY (added_by) REFERENCES public.profiles(id);
     EXCEPTION WHEN OTHERS THEN NULL; END;
 
     BEGIN
-        ALTER TABLE parish_leads DROP CONSTRAINT IF EXISTS parish_leads_assigned_to_fkey;
-        ALTER TABLE parish_leads 
-            ADD CONSTRAINT parish_leads_assigned_to_fkey 
+        ALTER TABLE site_leads DROP CONSTRAINT IF EXISTS site_leads_assigned_to_fkey;
+        ALTER TABLE site_leads 
+            ADD CONSTRAINT site_leads_assigned_to_fkey 
             FOREIGN KEY (assigned_to) REFERENCES public.profiles(id);
     EXCEPTION WHEN OTHERS THEN NULL; END;
 
      BEGIN
-        ALTER TABLE parish_leads DROP CONSTRAINT IF EXISTS parish_leads_verified_by_fkey;
-        ALTER TABLE parish_leads 
-            ADD CONSTRAINT parish_leads_verified_by_fkey 
+        ALTER TABLE site_leads DROP CONSTRAINT IF EXISTS site_leads_verified_by_fkey;
+        ALTER TABLE site_leads 
+            ADD CONSTRAINT site_leads_verified_by_fkey 
             FOREIGN KEY (verified_by) REFERENCES public.profiles(id);
     EXCEPTION WHEN OTHERS THEN NULL; END;
 
-    -- parish_lead_contacts
+    -- site_lead_contacts
     BEGIN
-        ALTER TABLE parish_lead_contacts DROP CONSTRAINT IF EXISTS parish_lead_contacts_contacted_by_fkey;
-        ALTER TABLE parish_lead_contacts 
-            ADD CONSTRAINT parish_lead_contacts_contacted_by_fkey 
+        ALTER TABLE site_lead_contacts DROP CONSTRAINT IF EXISTS site_lead_contacts_contacted_by_fkey;
+        ALTER TABLE site_lead_contacts 
+            ADD CONSTRAINT site_lead_contacts_contacted_by_fkey 
             FOREIGN KEY (contacted_by) REFERENCES public.profiles(id);
     EXCEPTION WHEN OTHERS THEN NULL; END;
 END $$;

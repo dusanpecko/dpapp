@@ -12,14 +12,14 @@ import { TIER_CONFIG, SUBSCRIPTION_TIERS } from '@/lib/config/subscriptions'
 import { Sparkles } from 'lucide-react'
 
 interface NewsletterTabProps {
-    parishId: string
+    siteId: string
     isConnected: boolean
     hasKey: boolean
     fromEmail?: string | null
     subscriptionTier?: string
 }
 
-export function NewsletterTab({ parishId, isConnected, hasKey, fromEmail, subscriptionTier = 'free' }: NewsletterTabProps) {
+export function NewsletterTab({ siteId, isConnected, hasKey, fromEmail, subscriptionTier = 'free' }: NewsletterTabProps) {
     const featureEnabled = TIER_CONFIG[subscriptionTier as keyof typeof TIER_CONFIG]?.features?.newsletter ?? false
 
     if (!featureEnabled) {
@@ -63,7 +63,7 @@ export function NewsletterTab({ parishId, isConnected, hasKey, fromEmail, subscr
         setSuccess(false)
 
         const formData = new FormData(e.currentTarget)
-        formData.append('parishId', parishId)
+        formData.append('siteId', siteId)
 
         try {
             const res = await saveMailerLiteSettings(formData)

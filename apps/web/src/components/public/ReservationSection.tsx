@@ -3,7 +3,7 @@ import ReservationWizard from './reservations/ReservationWizard'
 import { cn } from '@/lib/utils'
 
 interface ReservationSectionProps {
-    parishId: string
+    siteId: string
     title?: string
     description?: string
     theme: any
@@ -14,7 +14,7 @@ interface ReservationSectionProps {
 }
 
 export async function ReservationSection({
-    parishId,
+    siteId,
     title,
     description,
     theme,
@@ -25,18 +25,18 @@ export async function ReservationSection({
 }: ReservationSectionProps) {
     const supabase = await createClient()
 
-    // Fetch parish data
-    const { data: parish } = await supabase
-        .from('parishes')
+    // Fetch site data
+    const { data: site } = await supabase
+        .from('sites')
         .select('*')
-        .eq('id', parishId)
+        .eq('id', siteId)
         .single()
 
     // Fetch reservation types - if typeId is provided, fetch only that type
     let typesQuery = supabase
         .from('reservation_types' as any)
         .select('*')
-        .eq('parish_id', parishId)
+        .eq('site_id', siteId)
         .eq('is_active', true)
 
     if (typeId) {
@@ -57,7 +57,7 @@ export async function ReservationSection({
         priests = priestsData || null
     }
 
-    if (!parish) return null
+    if (!site) return null
 
     return (
         <section className="py-24 px-6" style={{ backgroundColor: background || 'white' }}>
@@ -75,7 +75,7 @@ export async function ReservationSection({
                 </div>
 
                 <div className="bg-white rounded-[2rem] p-8 md:p-12 shadow-sm border border-slate-100">
-                    <ReservationWizard parish={parish} types={types || []} priests={priests} primaryColor={theme.primaryColor} />
+                    <ReservationWizard site={site} types={types || []} priests={priests} primaryColor={theme.primaryColor} />
                 </div>
             </div>
         </section>

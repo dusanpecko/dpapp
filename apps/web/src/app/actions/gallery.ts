@@ -4,13 +4,13 @@ import { createClient } from '@/lib/supabase/server'
 import { deleteImage } from '@/lib/storage'
 import { revalidatePath } from 'next/cache'
 
-export async function getMedia(parishId: string) {
+export async function getMedia(siteId: string) {
     const supabase = await createClient()
     const { data: media, error } = await supabase
         .from('media')
         // eslint-disable-next-line @typescript-eslint/no-explicit-any
         .select('*')
-        .eq('parish_id', parishId)
+        .eq('site_id', siteId)
         .order('created_at', { ascending: false })
 
     if (error) {
@@ -20,7 +20,7 @@ export async function getMedia(parishId: string) {
     return media
 }
 
-export async function deleteMedia(mediaId: string, parishId: string) {
+export async function deleteMedia(mediaId: string, siteId: string) {
     const supabase = await createClient()
 
     // Check ownership
@@ -29,7 +29,7 @@ export async function deleteMedia(mediaId: string, parishId: string) {
         // eslint-disable-next-line @typescript-eslint/no-explicit-any
         .select('*')
         .eq('id', mediaId)
-        .eq('parish_id', parishId)
+        .eq('site_id', siteId)
         .single()
 
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -56,25 +56,25 @@ export async function deleteMedia(mediaId: string, parishId: string) {
 
     // Recalculate storage usage
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    const { data: allMedia } = await supabase.from('media').select('size_bytes').eq('parish_id', parishId)
+    const { data: allMedia } = await supabase.from('media').select('size_bytes').eq('site_id', siteId)
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     const currentUsage = (allMedia as any[])?.reduce((acc, curr) => acc + (curr.size_bytes || 0), 0) || 0
 
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    await (supabase.from('parishes') as any).update({ storage_used: currentUsage }).eq('id', parishId)
+    await (supabase.from('sites') as any).update({ storage_used: currentUsage }).eq('id', siteId)
 
     revalidatePath('/dashboard/gallery')
     return { success: true }
 }
 
-export async function updateMedia(mediaId: string, parishId: string, data: { altText: string }) {
+export async function updateMedia(mediaId: string, siteId: string, data: { altText: string }) {
     const supabase = await createClient()
 
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     const { error } = await (supabase.from('media') as any)
         .update({ alt_text: data.altText })
         .eq('id', mediaId)
-        .eq('parish_id', parishId)
+        .eq('site_id', siteId)
 
     if (error) {
         console.error('Update media failed:', error)

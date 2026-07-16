@@ -10,7 +10,7 @@ END $$;
 -- 2. Create Table
 CREATE TABLE IF NOT EXISTS sacraments (
     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-    parish_id UUID REFERENCES parishes(id) ON DELETE CASCADE NOT NULL,
+    site_id UUID REFERENCES sites(id) ON DELETE CASCADE NOT NULL,
     type sacrament_type NOT NULL,
     title TEXT NOT NULL,
     description TEXT,
@@ -19,7 +19,7 @@ CREATE TABLE IF NOT EXISTS sacraments (
     is_active BOOLEAN DEFAULT TRUE,
     created_at TIMESTAMPTZ DEFAULT NOW(),
     updated_at TIMESTAMPTZ DEFAULT NOW(),
-    UNIQUE(parish_id, type)
+    UNIQUE(site_id, type)
 );
 
 -- 3. Enable RLS
@@ -27,38 +27,38 @@ ALTER TABLE sacraments ENABLE ROW LEVEL SECURITY;
 
 -- 4. Create Policies (Robust version linked to Profiles)
 DO $$ BEGIN
-    -- Policy 1: Users can view sacraments of their own parish
-    CREATE POLICY "Users can view their parish sacraments" 
+    -- Policy 1: Users can view sacraments of their own site
+    CREATE POLICY "Users can view their site sacraments" 
     ON sacraments FOR SELECT 
     USING (
         EXISTS (
             SELECT 1 FROM profiles 
             WHERE profiles.id = auth.uid() 
-            AND profiles.parish_id = sacraments.parish_id
+            AND profiles.site_id = sacraments.site_id
         )
     );
 
-    -- Policy 2: Users can update sacraments of their own parish
-    CREATE POLICY "Users can update their parish sacraments" 
+    -- Policy 2: Users can update sacraments of their own site
+    CREATE POLICY "Users can update their site sacraments" 
     ON sacraments FOR ALL 
     USING (
         EXISTS (
             SELECT 1 FROM profiles 
             WHERE profiles.id = auth.uid() 
-            AND profiles.parish_id = sacraments.parish_id
+            AND profiles.site_id = sacraments.site_id
         )
     );
 EXCEPTION
     WHEN duplicate_object THEN null;
 END $$;
 
--- 5. Helper function to ensure Baptism data exists for a parish
+-- 5. Helper function to ensure Baptism data exists for a site
 -- (You can run this manually or we trigger it)
 
 -- VLOŽENIE DÁT PRE KONKRÉTNU FARNOSŤ (Príklad)
 -- Potrebujeme vedieť ID vašej farnosti.
 -- Ak ste v SQL Editore, môžete skúsiť:
--- INSERT INTO sacraments (parish_id, type, title, description, content)
+-- INSERT INTO sacraments (site_id, type, title, description, content)
 -- SELECT id, 'baptism', 'Sviatosť krstu', 'Krst je vstupom do kresťanského života...', '...'::jsonb
--- FROM parishes LIMIT 1;
+-- FROM sites LIMIT 1;
 -- Ale urobíme to radšej cez Admin UI.
